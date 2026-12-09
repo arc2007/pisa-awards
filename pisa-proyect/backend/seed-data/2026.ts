@@ -136,7 +136,7 @@ export const edicion2026: EdicionSeed = {
       es_videos: true,
       nominaciones: [
         ["Rescatador o rescatado?", ["cubo"], "2026/rescatador-o-rescatado.mp4"],
-        ["Un mañaneo más", ["olivares"]], // falta el vídeo: lo tiene Oli
+        ["Un mañaneo más", ["olivares"], "2026/un-mananeo-mas.mp4"],
         ["Me corro me corro", ["rorro"], "2026/me-corro-me-corro.mp4"],
         ["Epstein con vietnamitas", ["juaco"], "2026/epstein-con-vietnamitas.mp4"],
       ],
