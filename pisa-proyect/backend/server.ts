@@ -1,62 +1,41 @@
-// backend/server.ts
-import express from "express";
-import cors from "cors";
+import express, { type ErrorRequestHandler } from "express";
 import path from "path";
 import { initDb } from "./db";
-
+import { requireAuth } from "./middleware/auth";
+import { migrarPasswordsPlanas } from "./passwords";
 import authRoutes from "./routes/auth";
-import usuariosRoutes from "./routes/usuarios";
 import categoriasRoutes from "./routes/categorias";
 import votosRoutes from "./routes/votos";
 
-const app = express();
-
-// Fly inyecta PORT; local puedes usar 3000
 const PORT = Number(process.env.PORT) || 8080;
-// Importante en Fly: escuchar en 0.0.0.0
-const HOST = "0.0.0.0";
+const publicDir = path.join(__dirname, "public"); // el Dockerfile copia aquí el build de Angular
 
-app.set("trust proxy", 1); // útil detrás del proxy de Fly (opcional)
-
-// --- Middlewares ---
+const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 
-// CORS:
-// En producción, si sirves Angular desde el mismo dominio, normalmente no necesitas CORS.
-const isProd = process.env.NODE_ENV === "production";
-if (!isProd) {
-  app.use(
-    cors({
-      origin: "http://localhost:4200",
-      credentials: true,
-    })
-  );
-}
-
-// --- DB init ---
-initDb();
-
-// --- API routes (prefijo /api para no chocar con rutas del Angular) ---
-app.use("/api/auth", authRoutes);
-app.use("/api/usuarios", usuariosRoutes);
-app.use("/api/categorias", categoriasRoutes);
-app.use("/api/votos", votosRoutes);
-
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
-
-// --- Frontend estático (Angular) ---
-// En el Docker build copiaremos el dist del Angular aquí:
-const publicDir = path.join(__dirname, "public");
-app.use(express.static(publicDir));
-
-// Si piden una ruta de API que no existe -> 404 JSON
+app.use("/api/auth", authRoutes);
+app.use("/api/categorias", requireAuth, categoriasRoutes);
+app.use("/api/votos", requireAuth, votosRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
-// Para refrescos en rutas tipo /algo del Angular
-app.get("*", (_req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
-});
+app.use(express.static(publicDir));
+app.get("*", (_req, res) => res.sendFile(path.join(publicDir, "index.html")));
 
-app.listen(PORT, HOST, () => {
-  console.log(`✅ Backend escuchando en http://${HOST}:${PORT}`);
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: "Error interno del servidor" });
+};
+app.use(errorHandler);
+
+async function main() {
+  await initDb();
+  await migrarPasswordsPlanas();
+  app.listen(PORT, "0.0.0.0", () => console.log(`✅ Backend escuchando en el puerto ${PORT}`));
+}
+
+main().catch((err) => {
+  console.error("❌ No se pudo arrancar el servidor:", err);
+  process.exit(1);
 });

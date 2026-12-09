@@ -1,46 +1,21 @@
-import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
+export interface VotarModalData {
+  modo: 'votar' | 'editar';
+  categoriaNombre: string;
+  nominacionDescripcion: string;
+  usuarioIds: number[];
+}
+
+/** Confirmación de voto. Se cierra con `true` si el usuario confirma. */
 @Component({
   selector: 'app-votar-modal',
-  standalone: true,
   templateUrl: './votar-modal.component.html',
   styleUrls: ['./votar-modal.component.scss'],
-  imports: [
-    CommonModule,        
-    MatDialogModule,
-    MatButtonModule,
-  ],
+  imports: [MatDialogModule, MatButtonModule],
 })
 export class VotarModalComponent {
-  constructor(
-    public dialogRef: MatDialogRef<VotarModalComponent>,
-    @Inject(MAT_DIALOG_DATA)
-    public data: {
-      modo: 'votar' | 'editar';
-      categoriaNombre: string;
-      nominacionDescripcion: string;
-      usuarioIds?: number[];
-    }
-  ) { }
-
-  getFotoPerfilUrl(userId: number): string {
-    console.log(`assets/fotos-perfil/${userId}.png`)
-    
-    return `assets/fotos-perfil/${userId}.png`;
-  }
-
-  cancelar(): void {
-    this.dialogRef.close(false);
-  }
-
-  confirmar(): void {
-    this.dialogRef.close(true);
-  }
+  readonly data = inject<VotarModalData>(MAT_DIALOG_DATA);
 }

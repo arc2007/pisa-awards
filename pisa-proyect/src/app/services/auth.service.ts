@@ -1,58 +1,61 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Usuario } from '../models/usuario.model';
+import { Usuario } from '../models';
 
-interface LoginResponse {
+interface Sesion {
+  token: string;
   usuario: Usuario;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+const STORAGE_KEY = 'sesion';
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = environment.apiUrl;
-  private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
+  private http = inject(HttpClient);
+  private sesion = signal<Sesion | null>(leerSesionGuardada());
 
-  currentUser$ = this.currentUserSubject.asObservable();
+  readonly usuario = computed(() => this.sesion()?.usuario ?? null);
+  readonly token = computed(() => this.sesion()?.token ?? null);
+  readonly isAdmin = computed(() => this.usuario()?.rol === 'admin');
 
-  constructor(private http: HttpClient) {
-    const stored = localStorage.getItem('usuario');
-    if (stored) {
-      this.currentUserSubject.next(JSON.parse(stored));
-    }
-  }
-
-  login(username: string, password: string): Observable<LoginResponse> {
+  login(username: string, password: string): Observable<Sesion> {
     return this.http
-      .post<LoginResponse>(`${this.apiUrl}/auth/login`, { username, password })
-      .pipe(
-        tap((resp) => {
-          this.currentUserSubject.next(resp.usuario);
-          localStorage.setItem('usuario', JSON.stringify(resp.usuario));
-        })
-      );
+      .post<Sesion>(`${environment.apiUrl}/auth/login`, { username, password })
+      .pipe(tap((sesion) => this.guardar(sesion)));
   }
 
   logout(): void {
-    localStorage.removeItem('usuario');
-    this.currentUserSubject.next(null);
+    if (this.token()) {
+      // Avisamos al servidor, pero no esperamos: la sesión local se cierra ya.
+      this.http.post(`${environment.apiUrl}/auth/logout`, {}).subscribe({ error: () => {} });
+    }
+    this.guardar(null);
   }
 
-  getCurrentUser(): Usuario | null {
-    return this.currentUserSubject.value;
+  /** Cierra la sesión local sin llamar al servidor (p. ej. cuando el token ya no vale). */
+  olvidarSesion(): void {
+    this.guardar(null);
   }
 
-  getCurrentUserId(): number | null {
-    return this.currentUserSubject.value?.id ?? null;
+  private guardar(sesion: Sesion | null): void {
+    this.sesion.set(sesion);
+    try {
+      if (sesion) localStorage.setItem(STORAGE_KEY, JSON.stringify(sesion));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // localStorage puede no estar disponible (modo privado); la sesión vive solo en memoria.
+    }
   }
+}
 
-  isAdmin(): boolean {
-    return this.currentUserSubject.value?.rol === 'admin';
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.currentUserSubject.value;
+function leerSesionGuardada(): Sesion | null {
+  try {
+    localStorage.removeItem('usuario'); // formato antiguo, sin token
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Sesion) : null;
+  } catch {
+    return null;
   }
 }

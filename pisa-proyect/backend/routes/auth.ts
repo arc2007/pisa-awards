@@ -1,59 +1,46 @@
-import express, { type Request, type Response } from "express";
-import { db } from "../db";
-import type { Usuario } from "../types/usuario";
+import { Router } from "express";
+import { randomBytes } from "crypto";
+import { get, run } from "../db";
+import { asyncHandler, requireAuth, tokenDe } from "../middleware/auth";
+import { verifyPassword } from "../passwords";
+import type { Usuario } from "../types";
 
-const router = express.Router();
+const router = Router();
 
-const dbError = (res: Response, err: any) =>
-  res.status(500).json({ error: err?.message ?? String(err) });
+/** POST /api/auth/login  { username, password } -> { token, usuario } */
+router.post(
+  "/login",
+  asyncHandler(async (req, res) => {
+    const { username, password } = req.body ?? {};
+    if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
+      return res.status(400).json({ error: "username y password son obligatorios" });
+    }
 
-/**
- * POST /login
- * Body:
- * {
- *   "username": "rey",
- *   "password": "rey123"
- * }
- */
-router.post("/login", (req: Request, res: Response) => {
-  const { username, password } = req.body as {
-    username?: string;
-    password?: string;
-  };
+    const row = await get<Usuario & { password: string }>(
+      `SELECT id, username, display_name, rol, password FROM usuarios WHERE username = ?`,
+      [username.trim().toLowerCase()]
+    );
 
-  if (!username || !password) {
-    return res
-      .status(400)
-      .json({ error: "username y password son obligatorios" });
-  }
-
-  const sql = `
-    SELECT id, username, display_name, rol, password
-    FROM usuarios
-    WHERE username = ?
-  `;
-
-  db.get(sql, [username], (err: any, row: any | undefined) => {
-    if (err) return dbError(res, err);
-
-    if (!row) {
+    if (!row || !(await verifyPassword(password, row.password))) {
       return res.status(401).json({ error: "Usuario o contraseña incorrectos" });
     }
 
-    // Comprobamos contraseña en texto plano (para este proyecto vale)
-    if (row.password !== password) {
-      return res.status(401).json({ error: "Usuario o contraseña incorrectos" });
-    }
+    const { password: _, ...usuario } = row;
+    const token = randomBytes(32).toString("hex");
+    await run(`INSERT INTO sesiones (token, usuario_id) VALUES (?, ?)`, [token, usuario.id]);
 
-    const usuario: Usuario = {
-      id: row.id,
-      username: row.username,
-      display_name: row.display_name,
-      rol: row.rol,
-    };
+    res.json({ token, usuario });
+  })
+);
 
-    return res.json({ usuario });
-  });
-});
+/** POST /api/auth/logout -> cierra la sesión actual */
+router.post(
+  "/logout",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    await run(`DELETE FROM sesiones WHERE token = ?`, [tokenDe(req)]);
+    res.status(204).end();
+  })
+);
 
 export default router;

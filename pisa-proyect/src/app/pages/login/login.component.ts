@@ -1,56 +1,38 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth.service';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent {
-  form: FormGroup;
-  loading = false;
-  error: string | null = null;
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {
-    this.form = this.fb.group({
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required]],
-    });
-  }
+  readonly form = inject(NonNullableFormBuilder).group({
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+  });
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
 
   onSubmit(): void {
-    if (this.form.invalid || this.loading) {
-      return;
-    }
+    if (this.form.invalid || this.loading()) return;
 
-    this.loading = true;
-    this.error = null;
+    this.loading.set(true);
+    this.error.set(null);
 
-    const { username, password } = this.form.value;
-
-    this.authService.login(username, password).subscribe({
-      next: () => {
-        this.loading = false;
-        // ir a lista de categorías
-        this.router.navigate(['/categorias']);
-      },
+    const { username, password } = this.form.getRawValue();
+    this.auth.login(username, password).subscribe({
+      next: () => this.router.navigate(['/categorias']),
       error: (err) => {
-        this.loading = false;
-        this.error =
-          err?.error?.error || 'Error al iniciar sesión. Revisa las credenciales.';
-        this.cdr.markForCheck();
+        this.loading.set(false);
+        this.error.set(err?.error?.error || 'Error al iniciar sesión. Revisa las credenciales.');
       },
-      
     });
   }
 }
