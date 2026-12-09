@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
-# Contexto de build: la raíz del repo (por eso las rutas empiezan por pisa-proyect/).
+# Contexto de build: la carpeta pisa-proyect (ver build_context en fly.toml).
 
 # ---- Frontend (Angular) ----
 FROM node:20-alpine AS build_front
 WORKDIR /app
-COPY pisa-proyect/package*.json ./
+COPY package*.json ./
 RUN npm ci
-COPY pisa-proyect/ ./
+COPY . ./
 RUN npm run build
 
 # ---- Backend (Express + SQLite) ----
@@ -14,12 +14,12 @@ FROM node:20-alpine AS build_back
 WORKDIR /app/backend
 # Herramientas para compilar sqlite3 (módulo nativo)
 RUN apk add --no-cache python3 make g++
-COPY pisa-proyect/backend/package*.json ./
+COPY backend/package*.json ./
 RUN npm ci
-COPY pisa-proyect/backend/*.ts pisa-proyect/backend/tsconfig.json ./
-COPY pisa-proyect/backend/routes ./routes
-COPY pisa-proyect/backend/middleware ./middleware
-COPY pisa-proyect/backend/seed-data ./seed-data
+COPY backend/*.ts backend/tsconfig.json ./
+COPY backend/routes ./routes
+COPY backend/middleware ./middleware
+COPY backend/seed-data ./seed-data
 RUN npm run build && npm prune --omit=dev
 
 # ---- Runtime ----

@@ -41,3 +41,9 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Backend: dependencias, compilados y datos (vídeos, sonidos, BD) no van en la imagen
+/backend/node_modules
+/backend/dist
+/backend/data
+*.db

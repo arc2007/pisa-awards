@@ -3,7 +3,7 @@ primary_region = "lhr"
 
 [build]
   dockerfile = "Dockerfile"
-  build_context = "pisa-proyect"
+  build_context = "."
 
 [http_service]
   internal_port = 8080
