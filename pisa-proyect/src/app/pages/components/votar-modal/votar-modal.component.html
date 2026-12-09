@@ -1,38 +1,28 @@
 <div class="modal">
-  <h2 mat-dialog-title class="modal-title">
-    {{ data.modo === 'editar' ? 'Editar voto' : 'Confirmar voto' }}
-  </h2>
+  <p class="categoria">{{ data.categoriaNombre }}</p>
 
-  <div mat-dialog-content class="modal-content">
-    <p class="modal-text">
-      {{
-        data.modo === 'editar'
-          ? '¿Quieres cambiar tu voto a esta opción?'
-          : '¿Seguro que quieres votar esta opción?'
-      }}
-    </p>
-
-    @if (data.usuarioIds.length) {
-      <div class="fotos-wrapper">
-        @for (id of data.usuarioIds; track id) {
-          <img class="foto-perfil" [src]="'assets/fotos-perfil/' + id + '.png'" [alt]="'Usuario ' + id" loading="lazy" />
-        }
-      </div>
-    }
-
-    <div class="card-info">
-      <p class="opcion">
-        <strong>{{ data.nominacionDescripcion }}</strong>
-      </p>
-      <p class="categoria">
-        <small>Categoría: {{ data.categoriaNombre }}</small>
-      </p>
+  @if (data.usuarios.length) {
+    <div class="fotos" [class.varias]="data.usuarios.length > 1">
+      @for (u of data.usuarios; track u.id) {
+        <app-avatar [username]="u.username" [nombre]="u.display_name" />
+      }
     </div>
-  </div>
+  }
 
-  <div mat-dialog-actions class="modal-actions">
-    <button mat-button class="btn-cancel" [mat-dialog-close]="false">Cancelar</button>
-    <button mat-raised-button class="btn-primary" [mat-dialog-close]="true">
+  <h2 class="opcion">{{ data.nominacionDescripcion }}</h2>
+  @if (frases.length) {
+    @for (frase of frases; track $index) {
+      <p class="pregunta frase">{{ frase }}</p>
+    }
+  } @else {
+    <p class="pregunta">
+      {{ data.modo === 'editar' ? '¿Cambias tu voto a esta opción?' : '¿Seguro que votas esta opción?' }}
+    </p>
+  }
+
+  <div class="acciones">
+    <button class="btn btn-ghost" [mat-dialog-close]="false">Cancelar</button>
+    <button class="btn btn-gold" [mat-dialog-close]="true">
       {{ data.modo === 'editar' ? 'Sí, cambiar' : 'Sí, votar' }}
     </button>
   </div>

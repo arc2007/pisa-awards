@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { randomBytes } from "crypto";
 import { get, run } from "../db";
-import { asyncHandler, requireAuth, tokenDe } from "../middleware/auth";
+import { COOKIE_SESION, DIAS_SESION, asyncHandler, requireAuth, tokenDe } from "../middleware/auth";
 import { verifyPassword } from "../passwords";
 import type { Usuario } from "../types";
 
@@ -29,6 +29,13 @@ router.post(
     const token = randomBytes(32).toString("hex");
     await run(`INSERT INTO sesiones (token, usuario_id) VALUES (?, ?)`, [token, usuario.id]);
 
+    res.cookie(COOKIE_SESION, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/api",
+      maxAge: DIAS_SESION * 24 * 60 * 60 * 1000,
+    });
     res.json({ token, usuario });
   })
 );
@@ -39,6 +46,7 @@ router.post(
   requireAuth,
   asyncHandler(async (req, res) => {
     await run(`DELETE FROM sesiones WHERE token = ?`, [tokenDe(req)]);
+    res.clearCookie(COOKIE_SESION, { path: "/api" });
     res.status(204).end();
   })
 );

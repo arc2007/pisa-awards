@@ -28,7 +28,7 @@ export class LoginComponent {
 
     const { username, password } = this.form.getRawValue();
     this.auth.login(username, password).subscribe({
-      next: () => this.router.navigate(['/categorias']),
+      next: () => this.router.navigate(['/votar']),
       error: (err) => {
         this.loading.set(false);
         this.error.set(err?.error?.error || 'Error al iniciar sesión. Revisa las credenciales.');

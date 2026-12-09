@@ -1,0 +1,178 @@
+<div class="escenario">
+  @switch (paso().tipo) {
+    @case ('portada') {
+      <section class="centro portada">
+        <img src="assets/rana-corona.svg" alt="" class="rana" />
+        <h1>Pisa Awards {{ anio() }}</h1>
+        <p>La velada · {{ categorias().length }} premios</p>
+        <button class="btn btn-gold grande" (click)="siguiente()">Empezar ▶</button>
+      </section>
+    }
+
+    @case ('titulo') {
+      @if (cat(); as c) {
+        <section class="centro titulo" [attr.data-key]="c.id">
+          <span class="contador">Premio {{ numeroCat() }} de {{ categorias().length }}</span>
+          <h1>{{ c.nombre }}</h1>
+          @if (c.descripcion) {
+            <p>{{ c.descripcion }}</p>
+          }
+          @if (!c.votacion_abierta) {
+            <span class="chip historia">🎙️ Historia · se vota ahora</span>
+          }
+        </section>
+      }
+    }
+
+    @case ('nominados') {
+      @if (cat(); as c) {
+        <section class="nominados">
+          <header>
+            <h2>{{ c.nombre }}</h2>
+            <span class="sub">Los nominados son…</span>
+          </header>
+
+          <div class="grid" [class.videos]="c.es_videos" [style.--n]="c.nominados.length">
+            @for (n of c.nominados; track n.id) {
+              <article class="nominado">
+                @if (n.video_url) {
+                  <video [src]="videoUrl(n)" controls preload="metadata" playsinline></video>
+                } @else if (n.usuarios.length) {
+                  <div class="caras">
+                    @for (u of n.usuarios; track u.id) {
+                      <app-avatar [username]="u.username" [nombre]="u.display_name" />
+                    }
+                  </div>
+                }
+                <h3>{{ n.descripcion }}</h3>
+              </article>
+            }
+          </div>
+
+          <footer class="control">
+            @if (c.votacion_abierta) {
+              <span>🗳️ {{ totalVotos() }} votos recibidos</span>
+              <button class="btn btn-ghost" (click)="cambiarVotacion(false)">Cerrar votación</button>
+            } @else {
+              <span>🔒 Votación cerrada</span>
+              <button class="btn btn-gold" (click)="cambiarVotacion(true)">Abrir votación en los móviles</button>
+            }
+          </footer>
+        </section>
+      }
+    }
+
+    @case ('resultado') {
+      @if (cat(); as c) {
+        <section class="resultado">
+          <header>
+            <span class="sub">Y el ganador de</span>
+            <h2>{{ c.nombre }}</h2>
+          </header>
+
+          @if (fase() === 'sobre' || fase() === 'redoble') {
+            <div class="centro">
+              <div class="sobre" [class.rapido]="fase() === 'redoble'" (click)="siguiente()" role="button">✉️</div>
+              @if (fase() === 'sobre') {
+                <button class="btn btn-gold grande" (click)="siguiente()">Desvelar</button>
+              } @else {
+                <p class="redoble">🥁 Redoble…</p>
+              }
+            </div>
+          } @else if (fase() === 'cornudos') {
+            <div class="centro cornudos">
+              <h1>🦌 {{ cornudos().length === 1 ? 'El cornudo' : 'Los cornudos' }}</h1>
+              <p class="sub">{{ cornudos().length === 1 ? 'que se ha votado a sí mismo' : 'que se han votado a sí mismos' }}</p>
+              <div class="cornudos-fotos">
+                @for (a of cornudos(); track a.username; let i = $index) {
+                  <figure [style.animation-delay.ms]="i * 350">
+                    <span class="cuernos">🦌</span>
+                    <app-avatar [username]="a.username" [nombre]="a.display_name" />
+                    <figcaption>
+                      {{ a.display_name }}
+                      @if (a.veces > 1) {
+                        <span class="veces">×{{ a.veces }}</span>
+                      }
+                    </figcaption>
+                  </figure>
+                }
+              </div>
+              <button class="btn btn-gold grande" (click)="desvelar()">Desvelar ganador</button>
+            </div>
+          } @else {
+            @if (ganadores().length) {
+              <div class="ganador">
+                <div class="caras grande">
+                  @for (g of ganadores(); track g.nom.id) {
+                    @for (u of g.nom.usuarios; track u.id) {
+                      <app-avatar [username]="u.username" [nombre]="u.display_name" />
+                    }
+                  }
+                </div>
+                <h1>🏆 {{ ganadores()[0].nom.descripcion }}</h1>
+                @if (ganadores().length > 1) {
+                  <p class="empate">¡Empate! También: {{ empatados() }}</p>
+                }
+              </div>
+            } @else {
+              <h1 class="centro">Nadie ha votado 🦗</h1>
+            }
+
+            <ul class="barras">
+              @for (r of ranking(); track r.nom.id; let i = $index) {
+                <li [class.gana]="r.ganador" [style.animation-delay.ms]="i * 120">
+                  <span class="nombre">{{ r.nom.descripcion }}</span>
+                  <span class="barra"><span [style.width.%]="r.pct"></span></span>
+                  <span class="votos">{{ r.votos }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+
+    @case ('verguenza') {
+      <section class="verguenza">
+        <header>
+          <h2>🤡 El muro de la vergüenza</h2>
+          <span class="sub">Los que se han votado a sí mismos</span>
+        </header>
+        @if (autovotos().length) {
+          <ul>
+            @for (a of autovotos(); track a.username + a.categoria; let i = $index) {
+              <li [style.animation-delay.ms]="i * 250">
+                <app-avatar [username]="a.username" [nombre]="a.display_name" />
+                <div>
+                  <strong>{{ a.display_name }}</strong>
+                  <span>se votó en <em>{{ a.categoria }}</em> ({{ a.nominacion }})</span>
+                </div>
+                @if (a.veces > 1) {
+                  <span class="veces">×{{ a.veces }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="centro">Nadie se ha votado a sí mismo. Qué grupo más honrado (sospechoso) 🤨</p>
+        }
+      </section>
+    }
+
+    @case ('fin') {
+      <section class="centro portada">
+        <h1>¡Hasta el año que viene! 🐸</h1>
+        <a class="btn btn-ghost" routerLink="/votar">Salir de la gala</a>
+      </section>
+    }
+  }
+</div>
+
+<nav class="mando">
+  <a routerLink="/votar" class="salir" title="Salir">✕</a>
+  <button (click)="anterior()" [disabled]="indice() === 0">◀</button>
+  <span>{{ indice() + 1 }} / {{ pasos().length }}</span>
+  <button (click)="siguiente()" [disabled]="indice() === pasos().length - 1">▶</button>
+  <button (click)="pantallaCompleta()" title="Pantalla completa (F)">⛶</button>
+  <button (click)="sonidos.alternarSilencio()" title="Sonido">{{ sonidos.silenciado() ? '🔇' : '🔊' }}</button>
+</nav>

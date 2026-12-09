@@ -1,0 +1,47 @@
+<header class="cabecera">
+  <a routerLink="/votar" class="marca">
+    <img src="assets/rana-corona.svg" alt="" />
+    <span>Pisa Awards</span>
+  </a>
+
+  <div class="acciones">
+    <button
+      class="icono"
+      data-sin-sonido
+      (click)="sonidos.alternarSilencio()"
+      [attr.aria-label]="sonidos.silenciado() ? 'Activar sonido' : 'Silenciar'"
+    >
+      {{ sonidos.silenciado() ? '🔇' : '🔊' }}
+    </button>
+
+    @if (auth.usuario(); as yo) {
+      <button class="yo" (click)="salir()" aria-label="Salir">
+        <app-avatar [username]="yo.username" [nombre]="yo.display_name" style="--avatar: 34px" />
+        <span>Salir</span>
+      </button>
+    }
+  </div>
+</header>
+
+<main class="contenido">
+  <router-outlet />
+</main>
+
+<nav class="pestanas">
+  @for (p of pestanas; track p.ruta) {
+    <a [routerLink]="p.ruta" routerLinkActive="activa">
+      <span class="emoji">{{ p.icono }}</span>
+      <span>{{ p.texto }}</span>
+    </a>
+  }
+  @if (auth.isAdmin()) {
+    <a routerLink="/gala">
+      <span class="emoji">🎬</span>
+      <span>Gala</span>
+    </a>
+  }
+</nav>
+
+@if (toast.actual(); as t) {
+  <div class="toast" [class]="'toast toast-' + t.tipo" role="status">{{ t.texto }}</div>
+}

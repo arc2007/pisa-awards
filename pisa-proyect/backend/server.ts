@@ -1,14 +1,25 @@
 import express, { type ErrorRequestHandler } from "express";
+import fs from "fs";
 import path from "path";
-import { initDb } from "./db";
+import { initDb, sonidosDir, videosDir } from "./db";
 import { requireAuth } from "./middleware/auth";
 import { migrarPasswordsPlanas } from "./passwords";
 import authRoutes from "./routes/auth";
 import categoriasRoutes from "./routes/categorias";
+import galaRoutes from "./routes/gala";
+import palmaresRoutes from "./routes/palmares";
+import usuariosRoutes from "./routes/usuarios";
 import votosRoutes from "./routes/votos";
 
 const PORT = Number(process.env.PORT) || 8080;
 const publicDir = path.join(__dirname, "public"); // el Dockerfile copia aquí el build de Angular
+
+/** Ficheros privados (vídeos, sonidos): solo con sesión y sin caché compartida. */
+const estaticoPrivado = (dir: string) =>
+  express.static(dir, {
+    cacheControl: false,
+    setHeaders: (res) => res.setHeader("Cache-Control", "private, max-age=604800"),
+  });
 
 const app = express();
 app.set("trust proxy", 1);
@@ -18,6 +29,18 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/categorias", requireAuth, categoriasRoutes);
 app.use("/api/votos", requireAuth, votosRoutes);
+app.use("/api/palmares", requireAuth, palmaresRoutes);
+app.use("/api/usuarios", requireAuth, usuariosRoutes);
+app.use("/api/gala", requireAuth, galaRoutes);
+app.use("/api/videos", requireAuth, estaticoPrivado(videosDir));
+
+// GET /api/sonidos -> lista de sonidos subidos; /api/sonidos/<archivo> -> el audio
+app.get("/api/sonidos", requireAuth, (_req, res) => {
+  const archivos = fs.existsSync(sonidosDir) ? fs.readdirSync(sonidosDir) : [];
+  res.json(archivos.filter((f) => /\.(mp3|ogg|wav|m4a)$/i.test(f)));
+});
+app.use("/api/sonidos", requireAuth, estaticoPrivado(sonidosDir));
+
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
 app.use(express.static(publicDir));

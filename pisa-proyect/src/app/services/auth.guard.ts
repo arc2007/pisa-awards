@@ -6,6 +6,10 @@ import { AuthService } from './auth.service';
 export const authGuard: CanActivateFn = () =>
   inject(AuthService).usuario() ? true : inject(Router).createUrlTree(['/login']);
 
-/** Si ya hay sesión, el login lleva directamente a las categorías. */
+/** Solo admins (modo gala). */
+export const adminGuard: CanActivateFn = () =>
+  inject(AuthService).isAdmin() ? true : inject(Router).createUrlTree(['/votar']);
+
+/** Si ya hay sesión, el login lleva directamente a votar. */
 export const guestGuard: CanActivateFn = () =>
-  inject(AuthService).usuario() ? inject(Router).createUrlTree(['/categorias']) : true;
+  inject(AuthService).usuario() ? inject(Router).createUrlTree(['/votar']) : true;

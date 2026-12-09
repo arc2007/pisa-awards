@@ -12,4 +12,14 @@ export class CategoriasService {
   listar(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>(`${environment.apiUrl}/categorias`);
   }
+
+  /** Solo admin: abre o cierra la votación de una categoría (para la velada). */
+  setVotacionAbierta(categoriaId: number, abierta: boolean): Observable<unknown> {
+    return this.http.patch(`${environment.apiUrl}/categorias/${categoriaId}`, { votacion_abierta: abierta });
+  }
+
+  /** URL del vídeo de una nominación (lo sirve el backend, con sesión). */
+  videoUrl(video: string): string {
+    return `${environment.apiUrl}/videos/${video}`;
+  }
 }

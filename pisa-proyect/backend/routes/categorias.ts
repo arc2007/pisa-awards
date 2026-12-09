@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { all, anioActual } from "../db";
-import { asyncHandler } from "../middleware/auth";
+import { all, anioActual, run } from "../db";
+import { asyncHandler, requireAdmin } from "../middleware/auth";
 import type { CategoriaEstado, Nominacion, Resultado } from "../types";
 
 const router = Router();
@@ -31,8 +31,16 @@ router.get(
     if (anio !== null && !Number.isInteger(anio)) return res.status(400).json({ error: "anio inválido" });
 
     const [categorias, filas, misVotos, conteos] = await Promise.all([
-      all<{ id: number; anio: number; nombre: string; descripcion: string | null; es_videos: number }>(
-        `SELECT id, anio, nombre, descripcion, es_videos FROM categorias WHERE anio = ? ORDER BY id`,
+      all<{
+        id: number;
+        anio: number;
+        nombre: string;
+        descripcion: string | null;
+        es_videos: number;
+        votacion_abierta: number;
+      }>(
+        `SELECT id, anio, nombre, descripcion, es_videos, votacion_abierta
+         FROM categorias WHERE anio = ? ORDER BY id`,
         [anio]
       ),
       all<FilaNominacion>(
@@ -77,10 +85,13 @@ router.get(
 
     const resultado: CategoriaEstado[] = categorias.map((c) => {
       const nominados = [...(nominacionesPorCategoria.get(c.id)?.values() ?? [])];
+      const votacionAbierta = !!c.votacion_abierta;
       const estado: CategoriaEstado = {
         ...c,
         es_videos: !!c.es_videos,
-        nominados,
+        votacion_abierta: votacionAbierta,
+        // Las historias no se enseñan hasta que se abren en la velada (el admin sí las ve).
+        nominados: votacionAbierta || esAdmin ? nominados : [],
         haVotado: miVoto.has(c.id),
         miVotoNominacionId: miVoto.get(c.id) ?? null,
       };
@@ -94,6 +105,24 @@ router.get(
     });
 
     res.json(resultado);
+  })
+);
+
+/** PATCH /api/categorias/:id  { votacion_abierta: boolean }  (solo admin, para la velada) */
+router.patch(
+  "/:id",
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const abierta = req.body?.votacion_abierta;
+    if (typeof abierta !== "boolean") return res.status(400).json({ error: "votacion_abierta debe ser true o false" });
+
+    const { changes } = await run(`UPDATE categorias SET votacion_abierta = ? WHERE id = ?`, [
+      abierta ? 1 : 0,
+      Number(req.params.id),
+    ]);
+    if (!changes) return res.status(404).json({ error: "Categoría no encontrada" });
+
+    res.json({ id: Number(req.params.id), votacion_abierta: abierta });
   })
 );
 

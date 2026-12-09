@@ -59,8 +59,9 @@ export const edicion2026: EdicionSeed = {
     },
     {
       nombre: "Mayor masonada",
+      en_velada: true,
       nominaciones: [
-        ["Black Friday", []],
+        ["Black Friday", ["botas"]],
         ["Dani se encara con Moi", ["nigy"]],
         ["Botas y Andrés se dejan únicas llaves en baño caseta feria", ["botas", "andres"]],
         ["Mario en Toros", ["rubita"]],
@@ -95,27 +96,30 @@ export const edicion2026: EdicionSeed = {
     },
     {
       nombre: "Mayor druida",
+      en_velada: true,
       nominaciones: [
-        ["Popper y crucigrama", []],
-        ["Sótano mesa redonda keli cubo", ["cubo"]],
-        ["Alex dedo", ["alex"]],
-        ["Andrés dormir suelo", ["andres"]],
+        ["Popper y crucigrama", ["olivares", "andres"]],
+        ["Sótano mesa redonda keli cubo", ["botas", "cubo", "andres"]],
+        ["Alex dedo", ["alex", "nigy"]],
+        ["Andrés duerme en el suelo de sobredosis", ["andres"]],
       ],
     },
     {
       nombre: "Mayor performance del año",
+      en_velada: true,
       nominaciones: [
         ["Botas vuelve de la feria", ["botas"]],
-        ["Andrés octogon", ["andres"]],
-        ["Polla y huevos en Mallorca", []],
+        ["Andrés noche gratis octogon", ["andres"]],
+        ["Polla y huevos en Mallorca", ["cabezas", "botas", "andres", "nigy"]],
         ["Año laboral Joaquín", ["juaco"]],
       ],
     },
     {
       nombre: "Mayor blackout",
+      en_velada: true,
       nominaciones: [
-        ["Juanillo", ["redon"]],
-        ["Redonyahu", ["redon"]],
+        ["Juanillo la noche de los premios", ["redon"]],
+        ["Redonyahu la noche de alerón", ["redon"]],
       ],
     },
     {
@@ -131,10 +135,10 @@ export const edicion2026: EdicionSeed = {
       nombre: "Mejor clip del año",
       es_videos: true,
       nominaciones: [
-        ["Cubo rescatado", ["cubo"]],
-        ["Oli mañaneo", ["olivares"]],
-        ["Me corro me corro", []],
-        ["Juaco y niña vietnamita", ["juaco"]],
+        ["Rescatador o rescatado?", ["cubo"], "2026/rescatador-o-rescatado.mp4"],
+        ["Un mañaneo más", ["olivares"]], // falta el vídeo: lo tiene Oli
+        ["Me corro me corro", ["rorro"], "2026/me-corro-me-corro.mp4"],
+        ["Epstein con vietnamitas", ["juaco"], "2026/epstein-con-vietnamitas.mp4"],
       ],
     },
     {
@@ -144,6 +148,17 @@ export const edicion2026: EdicionSeed = {
         ["Torres", ["torres"]],
         ["Igna", ["igna"]],
         ["Edu", ["edu"]],
+      ],
+    },
+    {
+      // Premio trampa (va el último, también en la gala): votar a Mario cuenta como
+      // voto a uno de los Albertos (ver routes/votos.ts).
+      nombre: "Mejor creador de aplicaciones",
+      nominaciones: [
+        ["Alberto Rey", ["rey"]],
+        ["Mario Elvira", ["rubita"]],
+        ["Alberto Rey (el de verdad)", ["rey"]],
+        ["Alberto Rey (el que hizo esta app)", ["rey"]],
       ],
     },
   ],

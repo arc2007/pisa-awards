@@ -18,9 +18,9 @@ export const usuarios: UsuarioSeed[] = [
   { username: "vega",     display_name: "Gonzalo Vega",     rol: "interno" },
   { username: "mariano",  display_name: "Mariano",          rol: "interno" },
   { username: "rorro",    display_name: "Rodrigo Navarro",  rol: "interno" },
+  { username: "redon",    display_name: "Redon",            rol: "interno" }, // Juanillo, interno desde 2026
 
   // Externos (pisarranas de reparto)
-  { username: "redon",    display_name: "Redon",            rol: "externo" }, // Juanillo
   { username: "igna",     display_name: "Igna",             rol: "externo" },
   { username: "torres",   display_name: "Torres",           rol: "externo" },
   { username: "santi",    display_name: "Santi",            rol: "externo" },

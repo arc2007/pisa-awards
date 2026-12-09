@@ -1,0 +1,77 @@
+/**
+ * Ganadores de cada edición: [categoría, ganador tal cual se muestra, usernames del ganador].
+ * Los usernames sirven para ligar al ganador con su usuario (foto, perfil...);
+ * se dejan vacíos cuando el ganador no es un usuario de la app.
+ */
+export type GanadorSeed = [categoria: string, ganador: string, usernames: string[]];
+
+export const palmares: Record<number, GanadorSeed[]> = {
+  2022: [
+    ["Mejor creador de memes", "Dani", ["nigy"]],
+    ["Gymbro", "Rodri", ["rorro"]],
+    ["Most valuable obrero", "Rodri", ["rorro"]],
+    ["Mayor liado", "Botas", ["botas"]],
+    ["Más putero", "Rodri", ["rorro"]],
+    ["Mayor español de charca", "Mario", ["rubita"]],
+    ["Más cuñado", "Cojo", ["cojo"]],
+    ["Most improved player", "Migu", ["migu"]],
+    ["Most funny player", "Juaco", ["juaco"]],
+    ["Mayor drogadicto", "Migu", ["migu"]],
+    ["Mejor pisarranas de reparto", "Torres", ["torres"]],
+    ["Mayor padreada del año", "Cubo", ["cubo"]],
+    ["Mejor clip del año", "Oli", ["olivares"]],
+    ["Mayor borracho", "Oli", ["olivares"]],
+    ["Mejor borracho", "Oli", ["olivares"]],
+  ],
+  2023: [
+    ["Mejor creador de memes", "Dani", ["nigy"]],
+    ["Gymbro", "Botas", ["botas"]],
+    ["Most valuable obrero", "Rodri", ["rorro"]],
+    ["Mayor liado", "Oli", ["olivares"]],
+    ["Más putero", "Cubo", ["cubo"]],
+    ["Mayor español de charca", "Mario", ["rubita"]],
+    ["Más cuñado", "Cojo", ["cojo"]],
+    ["Most improved player", "Rey", ["rey"]],
+    ["Most funny player", "Juaco", ["juaco"]],
+    ["Mayor drogadicto", "Maba", ["monereo"]], // Maba = Monereo
+    ["Mejor pisarranas de reparto", "Bazán", []],
+    ["Mayor padreada del año", "Botas", ["botas"]],
+    ["Mejor clip del año", "Juaco y Migu", ["juaco", "migu"]],
+    ["Mayor blackout", "Cubo", ["cubo"]],
+    ["Mejor borracho", "Oli", ["olivares"]],
+  ],
+  2024: [
+    ["Mejor creador de memes", "Dani", ["nigy"]],
+    ["Gymbro", "Botas", ["botas"]],
+    ["Most valuable obrero", "Juaco", ["juaco"]],
+    ["Mayor liado", "Migu", ["migu"]],
+    ["Más putero", "Cubo", ["cubo"]],
+    ["Mayor hustler", "Vargas", ["vargas"]],
+    ["Mayor masonada", "Botas", ["botas"]],
+    ["Most improved player", "Andrés", ["andres"]],
+    ["Most funny player", "Juaco", ["juaco"]],
+    ["Mayor druida", "Juaco", ["juaco"]],
+    ["Mejor pisarranas de reparto", "Redon", ["redon"]],
+    ["Mayor performance del año", "Botas", ["botas"]],
+    ["Mejor clip del año", "Oli", ["olivares"]],
+    ["Mayor blackout", "Peki", ["cabezas"]],
+    ["Mejor borracho", "Migu", ["migu"]],
+  ],
+  2025: [
+    ["Mejor creador de memes", "Dani", ["nigy"]],
+    ["Gymbro", "Andrés", ["andres"]],
+    ["Most valuable obrero", "Cojo", ["cojo"]],
+    ["Mayor liado", "Juaco", ["juaco"]],
+    ["Más putero", "Dani", ["nigy"]],
+    ["Mayor hustler", "Rorro", ["rorro"]],
+    ["Mayor masonada", "Botas", ["botas"]],
+    ["Most improved player", "Vega", ["vega"]],
+    ["Most funny player", "Juaco", ["juaco"]],
+    ["Mayor druida", "Cubo", ["cubo"]],
+    ["Mejor pisarranas de reparto", "Redon", ["redon"]],
+    ["Mayor performance del año", "Botas", ["botas"]],
+    ["Mejor clip del año", "Juaco", ["juaco"]],
+    ["Mayor blackout", "Novia peki ex botas", []],
+    ["Mejor borracho", "Cojo", ["cojo"]],
+  ],
+};

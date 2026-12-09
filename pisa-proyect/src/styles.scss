@@ -1,26 +1,35 @@
+/* =========================================================
+   Pisa Awards — estilos globales
+   Todos los colores salen de estas variables: cámbialas aquí.
+   ========================================================= */
 :root {
-  /* VERDES PRINCIPALES – más suaves */
-  --green-primary: #2E7D32;
-  /* verde hoja */
-  --green-dark: #1B5E20;
-  /* verde jungla */
-  --green-medium: #4CAF50;
-  /* verde bambú */
-  --green-light: #b4dfb5;
-  /* verde musgo claro */
-  --green-soft: #C8E6C9;
-  /* verde neblina */
+  /* Marca */
+  --brand: #1f7a3a; /* verde rana */
+  --brand-2: #2fbf71; /* verde vivo */
+  --brand-dark: #0f3d1f;
+  --gold: #f5b700; /* trofeos y ganadores */
+  --danger: #e5484d;
 
-  --white-soft: #F6FFF3;
-  --black-forest: #0F1A0F;
-  --test-forest: #c78f7a;
-  --test-yellow: #eaf097;
-  --test-yellow2: #e5e9b6;
+  /* Superficies y texto */
+  --bg: #dff2e1;
+  --surface: #ffffff;
+  --surface-2: #f1f8f2;
+  --text: #10291a;
+  --muted: #5b7363;
+  --border: rgba(15, 61, 31, 0.12);
 
-  /* GRADIENTES ajustados para modo claro */
-  --gradient-card: linear-gradient(145deg,
-      rgba(200, 230, 201, 0.85),
-      rgba(165, 214, 167, 0.6));
+  /* Forma */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 20px rgba(15, 61, 31, 0.12);
+  --header-h: 60px;
+  --nav-h: 68px;
+
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
@@ -30,45 +39,91 @@ body {
 
 body {
   margin: 0;
-  font-family: "Inter", sans-serif;
-  color: var(--green-dark);
-  background: none;
-  /* importante */
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* Patrón de ranas, suave para que no pelee con el contenido */
 body::before {
-  content: "";
+  content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("./assets/frog-pattern-intercalado-bordes.svg") center / cover no-repeat;
-  background-color: var(--green-soft);
+  background: url('./assets/frog-pattern-intercalado-bordes.svg') center / cover no-repeat;
+  opacity: 0.18;
 }
 
-/* El panelClass se aplica al .cdk-overlay-pane */
-.cdk-overlay-pane.votar-dialog {
-  border-radius: 16px !important;
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
 }
 
-/* Material MDC (Angular Material v15+) */
-.cdk-overlay-pane.votar-dialog .mat-mdc-dialog-container,
+button {
+  font-family: inherit;
+}
+
+/* Botones reutilizables */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1.2rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background: var(--brand);
+  color: #fff;
+  transition: transform 0.1s ease, filter 0.15s ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.btn-ghost {
+  background: var(--surface-2);
+  color: var(--brand-dark);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--brand-dark);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================
+   Diálogo de votar (Angular Material)
+   ========================= */
 .cdk-overlay-pane.votar-dialog .mat-mdc-dialog-container .mdc-dialog__surface {
-  border-radius: 16px !important;
+  border-radius: 24px !important;
   overflow: hidden !important;
-}
-
-/* Quitar el “fondo blanco” y padding por defecto del surface */
-.cdk-overlay-pane.votar-dialog .mat-mdc-dialog-container .mdc-dialog__surface {
   background: transparent !important;
-  padding: 0 !important;
   box-shadow: none !important;
-  /* opcional */
-}
-
-/* Por si tu proyecto es Material antiguo (no MDC) */
-.cdk-overlay-pane.votar-dialog .mat-dialog-container {
-  border-radius: 16px !important;
-  overflow: hidden !important;
-  background: transparent !important;
-  padding: 0 !important;
 }

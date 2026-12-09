@@ -1,88 +1,126 @@
-<div class="categorias-container">
-  <div class="header">
-    <div class="header-title">
-      <span class="titulo-texto">PisaCategorias {{ anio() }}</span>
-      <img src="assets/rana-corona.svg" alt="Rana con corona" class="titulo-icono" />
+@if (loading()) {
+  <p class="cargando">Cargando categorías… 🐸</p>
+} @else {
+  <section class="resumen card">
+    <div class="resumen-texto">
+      <h1>Votaciones {{ anio() }}</h1>
+      <p>
+        Has votado <strong>{{ votadas() }}</strong> de {{ votables().length }}
+        @if (enVelada()) {
+          · {{ enVelada() }} se votan en la velada
+        }
+      </p>
     </div>
-
-    <div class="user-info">
-      <button (click)="salir()">Salir</button>
+    @if (diasVelada >= 0) {
+      <p class="velada">
+        🎬 Velada el {{ fechaVelada }} ·
+        <strong>{{ diasVelada === 0 ? '¡ES HOY!' : diasVelada === 1 ? '¡mañana!' : 'faltan ' + diasVelada + ' días' }}</strong>
+      </p>
+    }
+    <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
+      <span [style.width.%]="progreso()"></span>
     </div>
-  </div>
+  </section>
 
-  @if (loading()) {
-    <p>Cargando categorías...</p>
-  } @else {
-    <ul class="categoria-list">
-      @for (cat of categorias(); track cat.id) {
-        <li class="categoria-item">
-          <div class="categoria-main" (click)="toggleCategoria(cat)">
-            <div class="categoria-title">
-              <h2>{{ cat.nombre }}</h2>
-              <span class="badge" [class.badge-votado]="cat.haVotado">
-                {{ cat.haVotado ? 'Ya has votado' : 'Pendiente de votar' }}
-              </span>
-            </div>
+  <ul class="lista">
+    @for (cat of categorias(); track cat.id; let i = $index) {
+      @let abierta = categoriaAbierta() === cat.id;
+      <li class="categoria card" [class.bloqueada]="bloqueada(cat)" [class.abierta]="abierta">
+        <button class="cabecera-cat" (click)="toggleCategoria(cat)" [attr.aria-expanded]="abierta">
+          <span class="numero">{{ i + 1 }}</span>
+          <span class="nombre">{{ cat.nombre }}</span>
 
+          @if (bloqueada(cat)) {
+            <span class="chip chip-velada">🔒 Velada</span>
+          } @else if (cat.haVotado) {
+            <span class="chip chip-ok">✓ Votado</span>
+          } @else {
+            <span class="chip chip-pendiente">Pendiente</span>
+          }
+          @if (!bloqueada(cat)) {
+            <!-- SVG simétrico respecto al centro: al girarlo no se desplaza -->
+            <svg class="flecha" [class.girada]="abierta" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          }
+        </button>
+
+        @if (abierta) {
+          <div class="detalle">
             @if (cat.descripcion) {
               <p class="descripcion">{{ cat.descripcion }}</p>
             }
 
-            <div class="chevron">
-              <span [class.abierto]="categoriaAbierta() === cat.id">▼</span>
+            @if (isAdmin() && cat.anio === anio()) {
+              <div class="admin">
+                <span>{{ cat.votacion_abierta ? '🔓 Votación abierta' : '🔒 Cerrada hasta la velada' }}</span>
+                <button class="btn btn-ghost" (click)="cambiarVotacion(cat, !cat.votacion_abierta)">
+                  {{ cat.votacion_abierta ? 'Cerrar' : 'Abrir votación' }}
+                </button>
+              </div>
+            }
+
+            @if (cat.haVotado && !isAdmin()) {
+              <p class="mi-voto">
+                Tu voto: <strong>{{ miVotoDescripcion(cat) }}</strong> · toca otra opción para cambiarlo
+              </p>
+            }
+
+            <div class="opciones" [class.con-video]="cat.es_videos">
+              @for (nom of cat.nominados; track nom.id) {
+                @let esMiVoto = cat.miVotoNominacionId === nom.id;
+                @let res = resultado(cat, nom);
+                <div
+                  class="opcion pulsable"
+                  [class.seleccionada]="esMiVoto"
+                  [class.desactivada]="!cat.votacion_abierta"
+                  role="button"
+                  tabindex="0"
+                  (click)="abrirModal(cat, nom)"
+                  (keydown.enter)="abrirModal(cat, nom)"
+                >
+                  @if (nom.video_url) {
+                    <!-- #t=0.1 hace que el móvil enseñe el primer fotograma como miniatura -->
+                    <video
+                      [src]="videoUrl(nom.video_url) + '#t=0.1'"
+                      controls
+                      playsinline
+                      preload="metadata"
+                      data-sin-sonido
+                      (click)="$event.stopPropagation()"
+                    ></video>
+                  }
+
+                  <div class="opcion-fila">
+                    @if (nom.usuarios.length) {
+                      <div class="caras">
+                        @for (u of nom.usuarios.slice(0, 4); track u.id) {
+                          <app-avatar [username]="u.username" [nombre]="u.display_name" />
+                        }
+                      </div>
+                    }
+                    <div class="opcion-texto">
+                      <span class="titulo">{{ nom.descripcion }}</span>
+                      @if (esMiVoto) {
+                        <small class="tag-voto">✓ Tu voto</small>
+                      } @else if (esMiNominacion(nom)) {
+                        <small class="tag-tu">Eres tú 😏</small>
+                      }
+                    </div>
+                  </div>
+
+                  @if (res) {
+                    <div class="resultado">
+                      <span class="resultado-barra"><span [style.width.%]="res.pct"></span></span>
+                      <span class="resultado-num">{{ res.votos }}</span>
+                    </div>
+                  }
+                </div>
+              }
             </div>
           </div>
-
-          @if (categoriaAbierta() === cat.id) {
-            <div class="categoria-detalle">
-              @if (cat.haVotado && !isAdmin()) {
-                <div class="mi-voto">
-                  <small>Tu voto:</small>
-                  @if (miVotoDescripcion(cat); as desc) {
-                    <div class="mi-voto-pill">{{ desc }}</div>
-                  }
-                  <small class="hint">Pulsa otra opción para editar tu voto.</small>
-                </div>
-              }
-
-              <div class="opciones">
-                @for (nom of cat.nominados; track nom.id) {
-                  @let esMiVoto = cat.miVotoNominacionId === nom.id;
-                  @let esMia = esMiNominacion(nom);
-                  <div
-                    class="opcion"
-                    [class.opcion-seleccionada]="esMiVoto"
-                    [class.opcion-disabled]="esMiVoto || esMia"
-                    (click)="abrirModal(cat, nom); $event.stopPropagation()"
-                  >
-                    <div class="opcion-titulo">{{ nom.descripcion }}</div>
-
-                    @if (esMiVoto) {
-                      <small>Tu voto</small>
-                    } @else if (esMia) {
-                      <small>No puedes votarte</small>
-                    }
-                  </div>
-                }
-              </div>
-
-              @if (isAdmin() && cat.resultados?.length) {
-                <div class="resultados">
-                  <small>Resultados (solo admin):</small>
-                  <ol>
-                    @for (r of cat.resultados; track r.id) {
-                      <li>
-                        <strong>{{ r.descripcion }}</strong>
-                        <span> ({{ r.votos }} votos)</span>
-                      </li>
-                    }
-                  </ol>
-                </div>
-              }
-            </div>
-          }
-        </li>
-      }
-    </ul>
-  }
-</div>
+        }
+      </li>
+    }
+  </ul>
+}

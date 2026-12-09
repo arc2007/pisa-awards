@@ -47,3 +47,7 @@ Thumbs.db
 /backend/dist
 /backend/data
 *.db
+
+# Fotos que no deben ir al repositorio público (se despliegan desde la copia local)
+/src/assets/fotos-perfil/monereo.png
+/src/app/frases.ts

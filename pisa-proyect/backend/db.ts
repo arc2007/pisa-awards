@@ -5,6 +5,12 @@ import fs from "fs";
 const dataDir = process.env.SQLITE_DIR || path.join(process.cwd(), "data");
 fs.mkdirSync(dataDir, { recursive: true });
 
+/** Vídeos de las nominaciones (no van en git): <SQLITE_DIR>/videos/<año>/<archivo>.mp4 */
+export const videosDir = path.join(dataDir, "videos");
+
+/** Sonidos extra para la app (mp3/ogg/wav que se dejan en <SQLITE_DIR>/sonidos). */
+export const sonidosDir = path.join(dataDir, "sonidos");
+
 const db = new sqlite3.Database(path.join(dataDir, "premios.db"));
 
 export function run(sql: string, params: unknown[] = []): Promise<{ lastID: number; changes: number }> {
@@ -49,6 +55,9 @@ async function migrar(): Promise<void> {
     // Todo lo que había antes de existir esta columna era la edición 2025.
     await run(`ALTER TABLE categorias ADD COLUMN anio INTEGER NOT NULL DEFAULT 2025`);
   }
+  if (!columnas.some((c) => c.name === "votacion_abierta")) {
+    await run(`ALTER TABLE categorias ADD COLUMN votacion_abierta INTEGER NOT NULL DEFAULT 1`);
+  }
   await run(`CREATE INDEX IF NOT EXISTS ix_categorias_anio ON categorias(anio)`);
 }
 
@@ -69,7 +78,9 @@ function crearTablas(): Promise<void> {
       nombre      TEXT NOT NULL,
       descripcion TEXT,
       es_videos   INTEGER DEFAULT 0,
-      anio        INTEGER NOT NULL DEFAULT 2025
+      anio        INTEGER NOT NULL DEFAULT 2025,
+      -- 0 = categoría de historias que se vota en la velada (el admin la abre)
+      votacion_abierta INTEGER NOT NULL DEFAULT 1
     );
 
     CREATE TABLE IF NOT EXISTS nominaciones (
@@ -96,6 +107,30 @@ function crearTablas(): Promise<void> {
       token      TEXT PRIMARY KEY,
       usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
       creada_en  TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- Votos a uno mismo (cuentan, pero se enseñan en la gala)
+    CREATE TABLE IF NOT EXISTS autovotos (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      usuario_id    INTEGER NOT NULL REFERENCES usuarios(id),
+      nominacion_id INTEGER NOT NULL REFERENCES nominaciones(id),
+      creado_en     TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- Ganadores históricos (ediciones anteriores a la app o cuyos votos no se conservan)
+    CREATE TABLE IF NOT EXISTS palmares (
+      id        INTEGER PRIMARY KEY AUTOINCREMENT,
+      anio      INTEGER NOT NULL,
+      orden     INTEGER NOT NULL,
+      categoria TEXT NOT NULL,
+      ganador   TEXT NOT NULL,
+      UNIQUE (anio, categoria)
+    );
+
+    CREATE TABLE IF NOT EXISTS palmares_usuarios (
+      palmares_id INTEGER NOT NULL REFERENCES palmares(id) ON DELETE CASCADE,
+      usuario_id  INTEGER NOT NULL REFERENCES usuarios(id),
+      PRIMARY KEY (palmares_id, usuario_id)
     );
 
     CREATE UNIQUE INDEX IF NOT EXISTS ux_nominacion_usuarios ON nominacion_usuarios(nominacion_id, usuario_id);

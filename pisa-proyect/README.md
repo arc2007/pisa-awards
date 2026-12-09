@@ -21,8 +21,14 @@ pisa-proyect/
 | ------ | ------------------ | ----- | ----------------------------------------------------------- |
 | POST   | `/api/auth/login`  | —     | `{ username, password }` → `{ token, usuario }`             |
 | POST   | `/api/auth/logout` | token | Cierra la sesión                                            |
-| GET    | `/api/categorias`  | token | Categorías, nominaciones y tu voto (+ `resultados` si admin) |
+| GET    | `/api/categorias`  | token | Categorías del año actual (o `?anio=2025`), nominaciones y tu voto (+ `resultados` si admin) |
+| PATCH  | `/api/categorias/:id` | admin | `{ votacion_abierta }` → abre/cierra una categoría en la velada |
 | POST   | `/api/votos`       | token | `{ nominacion_id }` → vota o cambia el voto                 |
+| GET    | `/api/videos/...`  | token/cookie | Vídeos de las nominaciones (desde `<SQLITE_DIR>/videos`) |
+| GET    | `/api/palmares`    | token | Ganadores de cada edición (`seed-data/palmares.ts`)       |
+| GET    | `/api/usuarios`    | token | Participantes (sin contraseñas)                           |
+| GET    | `/api/gala/autovotos` | admin | Quién se ha votado a sí mismo este año (muro de la vergüenza) |
+| GET    | `/api/sonidos`     | token | Lista de sonidos subidos a `<SQLITE_DIR>/sonidos`          |
 
 El servidor sabe quién eres por el token: no puedes votar por otro, ni votarte a ti mismo,
 y solo el admin recibe los resultados. Las sesiones duran 30 días.
@@ -56,6 +62,37 @@ En producción:
 ```bash
 fly ssh console -C "sh -c 'cd /app/backend && npm run reset-passwords'"
 ```
+
+## Ediciones, velada y vídeos
+
+- Cada año va en `backend/seed-data/<año>.ts`. La app enseña siempre el año más reciente.
+- Las categorías con `en_velada: true` (historias) empiezan cerradas: se ven sombreadas
+  con "Se vota en la velada" y sin nominaciones. El admin las abre desde la app.
+- Los vídeos **no van en git** (el repo es público). Viven en `<SQLITE_DIR>/videos/<año>/`
+  y solo se sirven a usuarios con sesión. Para subirlos a producción:
+
+```bash
+fly ssh console -C "mkdir -p /data/videos/2026"
+fly ssh sftp shell        # put clip.mp4 /data/videos/2026/clip.mp4
+```
+
+## Gala, autovotos y sonidos
+
+- **Modo gala** (`/gala`, solo admin, pestaña 🎬): pensado para el PC en la tele. Por cada premio:
+  título → nominados (vídeos o fotos) → sobre → **Desvelar** (redoble, barras con los votos y ganador con confeti).
+  Teclado: → / espacio avanza, ← retrocede, `Inicio`/`Fin` portada/muro de la vergüenza, `F` pantalla completa. En las historias, desde la diapositiva de
+  nominados se abre la votación para que voten en directo desde el móvil (el contador se actualiza solo).
+  Al final sale el **muro de la vergüenza**.
+- **Votarse a uno mismo** está permitido y cuenta, pero queda registrado en la tabla `autovotos`.
+- **Frases al votar**: `src/app/frases.ts` (una por username). No se sube al repo (es público): en un clon nuevo,
+  copia `src/app/frases.example.ts` como `frases.ts`. Lo mismo con `src/assets/fotos-perfil/monereo.png`.
+- **Premio trampa** (`backend/seed-data/trampa.ts`): en «Mejor creador de aplicaciones» el seed pone a todos un voto
+  a un Alberto, y votar a Mario cuenta como voto a un Alberto.
+- **Fecha de la velada**: `src/app/config.ts` (`FECHA_VELADA`), sale con cuenta atrás en Votar.
+- **Fotos**: `src/assets/fotos-perfil/<username>.png`; si no hay, salen las iniciales.
+- **Sonidos**: cada toque suena un efecto aleatorio (20 sintetizados en el navegador, sin descargar nada).
+  Para añadir más, sube mp3/ogg/wav a `<SQLITE_DIR>/sonidos` (en Fly, `/data/sonidos`) y entran en la rueda.
+  Botón 🔊/🔇 en la cabecera.
 
 ## Despliegue
 

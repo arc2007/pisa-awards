@@ -26,11 +26,35 @@ export interface CategoriaEstado {
   nombre: string;
   descripcion: string | null;
   es_videos: boolean;
+  /** false = categoría de historias que aún no se puede votar (se abre en la velada). */
+  votacion_abierta: boolean;
   nominados: Nominacion[];
   haVotado: boolean;
   miVotoNominacionId: number | null;
   /** Solo para admin. */
   resultados?: Resultado[];
+}
+
+export interface Premio {
+  id: number;
+  categoria: string;
+  ganador: string;
+  /** Usuarios ganadores (vacío si el ganador no tiene cuenta en la app). */
+  usuarios: Usuario[];
+}
+
+export interface EdicionPalmares {
+  anio: number;
+  premios: Premio[];
+}
+
+export interface Autovoto {
+  username: string;
+  display_name: string;
+  categoria: string;
+  nominacion: string;
+  veces: number;
+  ultimo: string;
 }
 
 declare global {
