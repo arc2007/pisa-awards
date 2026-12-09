@@ -19,6 +19,7 @@ RUN npm ci
 COPY pisa-proyect/backend/*.ts pisa-proyect/backend/tsconfig.json ./
 COPY pisa-proyect/backend/routes ./routes
 COPY pisa-proyect/backend/middleware ./middleware
+COPY pisa-proyect/backend/seed-data ./seed-data
 RUN npm run build && npm prune --omit=dev
 
 # ---- Runtime ----

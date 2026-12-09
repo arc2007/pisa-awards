@@ -23,6 +23,7 @@ export interface Resultado {
 /** Lo que devuelve GET /api/categorias para el usuario logueado. */
 export interface Categoria {
   id: number;
+  anio: number;
   nombre: string;
   descripcion: string | null;
   es_videos: boolean;

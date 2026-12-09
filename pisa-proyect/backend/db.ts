@@ -28,11 +28,31 @@ export function all<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   });
 }
 
+/** La edición en curso es la más reciente que haya en la BD. */
+export async function anioActual(): Promise<number | null> {
+  return (await get<{ anio: number | null }>(`SELECT MAX(anio) AS anio FROM categorias`))?.anio ?? null;
+}
+
 function exec(sql: string): Promise<void> {
   return new Promise((resolve, reject) => db.exec(sql, (err) => (err ? reject(err) : resolve())));
 }
 
-export function initDb(): Promise<void> {
+export async function initDb(): Promise<void> {
+  await crearTablas();
+  await migrar();
+}
+
+/** Cambios de esquema sobre BDs ya existentes (idempotente). */
+async function migrar(): Promise<void> {
+  const columnas = await all<{ name: string }>(`PRAGMA table_info(categorias)`);
+  if (!columnas.some((c) => c.name === "anio")) {
+    // Todo lo que había antes de existir esta columna era la edición 2025.
+    await run(`ALTER TABLE categorias ADD COLUMN anio INTEGER NOT NULL DEFAULT 2025`);
+  }
+  await run(`CREATE INDEX IF NOT EXISTS ix_categorias_anio ON categorias(anio)`);
+}
+
+function crearTablas(): Promise<void> {
   return exec(`
     PRAGMA foreign_keys = ON;
 
@@ -48,7 +68,8 @@ export function initDb(): Promise<void> {
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       nombre      TEXT NOT NULL,
       descripcion TEXT,
-      es_videos   INTEGER DEFAULT 0
+      es_videos   INTEGER DEFAULT 0,
+      anio        INTEGER NOT NULL DEFAULT 2025
     );
 
     CREATE TABLE IF NOT EXISTS nominaciones (

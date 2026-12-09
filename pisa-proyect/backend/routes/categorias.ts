@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { all } from "../db";
+import { all, anioActual } from "../db";
 import { asyncHandler } from "../middleware/auth";
 import type { CategoriaEstado, Nominacion, Resultado } from "../types";
 
@@ -17,8 +17,9 @@ interface FilaNominacion {
 }
 
 /**
- * GET /api/categorias
- * Categorías con sus nominaciones y el voto del usuario logueado.
+ * GET /api/categorias[?anio=2025]
+ * Categorías de una edición (por defecto la actual) con sus nominaciones
+ * y el voto del usuario logueado.
  * Si es admin, además incluye `resultados` (votos por nominación).
  */
 router.get(
@@ -26,18 +27,23 @@ router.get(
   asyncHandler(async (req, res) => {
     const usuario = req.usuario!;
     const esAdmin = usuario.rol === "admin";
+    const anio = req.query.anio ? Number(req.query.anio) : await anioActual();
+    if (anio !== null && !Number.isInteger(anio)) return res.status(400).json({ error: "anio inválido" });
 
     const [categorias, filas, misVotos, conteos] = await Promise.all([
-      all<{ id: number; nombre: string; descripcion: string | null; es_videos: number }>(
-        `SELECT id, nombre, descripcion, es_videos FROM categorias ORDER BY id`
+      all<{ id: number; anio: number; nombre: string; descripcion: string | null; es_videos: number }>(
+        `SELECT id, anio, nombre, descripcion, es_videos FROM categorias WHERE anio = ? ORDER BY id`,
+        [anio]
       ),
       all<FilaNominacion>(
         `SELECT n.categoria_id, n.id AS nominacion_id, n.descripcion, n.video_url,
                 u.id AS usuario_id, u.username, u.display_name, u.rol
          FROM nominaciones n
+         JOIN categorias c                ON c.id = n.categoria_id AND c.anio = ?
          LEFT JOIN nominacion_usuarios nu ON nu.nominacion_id = n.id
          LEFT JOIN usuarios u             ON u.id = nu.usuario_id
-         ORDER BY n.id, u.display_name`
+         ORDER BY n.id, u.display_name`,
+        [anio]
       ),
       all<{ categoria_id: number; nominacion_id: number }>(
         `SELECT categoria_id, nominacion_id FROM votos WHERE votante_id = ?`,

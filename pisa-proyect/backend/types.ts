@@ -22,6 +22,7 @@ export interface Resultado {
 
 export interface CategoriaEstado {
   id: number;
+  anio: number;
   nombre: string;
   descripcion: string | null;
   es_videos: boolean;

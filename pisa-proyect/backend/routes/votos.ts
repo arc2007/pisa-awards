@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { get, run } from "../db";
+import { anioActual, get, run } from "../db";
 import { asyncHandler } from "../middleware/auth";
 
 const router = Router();
@@ -18,15 +18,19 @@ router.post(
       return res.status(400).json({ error: "nominacion_id es obligatorio" });
     }
 
-    const nominacion = await get<{ categoria_id: number; es_mia: number }>(
-      `SELECT n.categoria_id,
+    const nominacion = await get<{ categoria_id: number; anio: number; es_mia: number }>(
+      `SELECT n.categoria_id, c.anio,
               EXISTS(SELECT 1 FROM nominacion_usuarios nu
                      WHERE nu.nominacion_id = n.id AND nu.usuario_id = ?) AS es_mia
-       FROM nominaciones n WHERE n.id = ?`,
+       FROM nominaciones n JOIN categorias c ON c.id = n.categoria_id
+       WHERE n.id = ?`,
       [votanteId, nominacionId]
     );
 
     if (!nominacion) return res.status(404).json({ error: "Nominación no encontrada" });
+    if (nominacion.anio !== (await anioActual())) {
+      return res.status(403).json({ error: "Las votaciones de esa edición están cerradas" });
+    }
     if (nominacion.es_mia) return res.status(403).json({ error: "No puedes votarte a ti mismo" });
 
     await run(

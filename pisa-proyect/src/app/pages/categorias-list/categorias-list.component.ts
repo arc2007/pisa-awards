@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -24,6 +24,7 @@ export class CategoriasListComponent implements OnInit {
   readonly categorias = signal<Categoria[]>([]);
   readonly loading = signal(true);
   readonly categoriaAbierta = signal<number | null>(null);
+  readonly anio = computed(() => this.categorias()[0]?.anio ?? new Date().getFullYear());
 
   ngOnInit(): void {
     this.cargarCategorias();
