@@ -33,6 +33,8 @@ export interface CategoriaEstado {
   miVotoNominacionId: number | null;
   /** Solo para admin. */
   resultados?: Resultado[];
+  /** Solo para admin: ganador guardado en la gala (null si aún no se ha decidido). */
+  ganador_nominacion_id?: number | null;
 }
 
 export interface Premio {

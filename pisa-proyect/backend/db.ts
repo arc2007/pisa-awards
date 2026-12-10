@@ -58,6 +58,9 @@ async function migrar(): Promise<void> {
   if (!columnas.some((c) => c.name === "votacion_abierta")) {
     await run(`ALTER TABLE categorias ADD COLUMN votacion_abierta INTEGER NOT NULL DEFAULT 1`);
   }
+  if (!columnas.some((c) => c.name === "ganador_nominacion_id")) {
+    await run(`ALTER TABLE categorias ADD COLUMN ganador_nominacion_id INTEGER REFERENCES nominaciones(id)`);
+  }
   await run(`CREATE INDEX IF NOT EXISTS ix_categorias_anio ON categorias(anio)`);
 }
 
@@ -80,7 +83,9 @@ function crearTablas(): Promise<void> {
       es_videos   INTEGER DEFAULT 0,
       anio        INTEGER NOT NULL DEFAULT 2025,
       -- 0 = categoría de historias que se vota en la velada (el admin la abre)
-      votacion_abierta INTEGER NOT NULL DEFAULT 1
+      votacion_abierta INTEGER NOT NULL DEFAULT 1,
+      -- Ganador decidido en la gala (desempate a mano o el más votado al desvelar)
+      ganador_nominacion_id INTEGER REFERENCES nominaciones(id)
     );
 
     CREATE TABLE IF NOT EXISTS nominaciones (

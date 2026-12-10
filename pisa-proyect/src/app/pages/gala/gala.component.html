@@ -100,18 +100,37 @@
               <button class="btn btn-gold grande" (click)="desvelar()">Desvelar ganador</button>
             </div>
           } @else {
-            @if (ganadores().length) {
+            @if (empate()) {
+              <div class="desempate">
+                <h1>🤝 ¡EMPATE!</h1>
+                <p class="sub">Votad en persona y elegid quién ha ganado</p>
+                <div class="opciones-empate">
+                  @for (r of empatadosLista(); track r.nom.id) {
+                    <button class="opcion-empate" (click)="elegirGanador(r.nom.id)">
+                      <div class="caras">
+                        @for (u of r.nom.usuarios; track u.id) {
+                          <app-avatar [username]="u.username" [nombre]="u.display_name" />
+                        }
+                      </div>
+                      <strong>{{ r.nom.descripcion }}</strong>
+                      <span>Ha ganado este</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else if (ganadores().length) {
               <div class="ganador">
                 <div class="caras grande">
-                  @for (g of ganadores(); track g.nom.id) {
-                    @for (u of g.nom.usuarios; track u.id) {
-                      <app-avatar [username]="u.username" [nombre]="u.display_name" />
-                    }
+                  @for (u of ganadores()[0].nom.usuarios; track u.id) {
+                    <app-avatar [username]="u.username" [nombre]="u.display_name" />
                   }
                 </div>
                 <h1>🏆 {{ ganadores()[0].nom.descripcion }}</h1>
-                @if (ganadores().length > 1) {
-                  <p class="empate">¡Empate! También: {{ empatados() }}</p>
+                @if (empatadosLista().length > 1) {
+                  <p class="empate">
+                    Desempate en persona ·
+                    <button class="deshacer" (click)="elegirGanador(null)">cambiar</button>
+                  </p>
                 }
               </div>
             } @else {

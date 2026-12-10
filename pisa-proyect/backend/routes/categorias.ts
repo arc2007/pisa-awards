@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { all, anioActual, run } from "../db";
+import { all, anioActual, get, run } from "../db";
 import { asyncHandler, requireAdmin } from "../middleware/auth";
 import type { CategoriaEstado, Nominacion, Resultado } from "../types";
 
@@ -38,8 +38,9 @@ router.get(
         descripcion: string | null;
         es_videos: number;
         votacion_abierta: number;
+        ganador_nominacion_id: number | null;
       }>(
-        `SELECT id, anio, nombre, descripcion, es_videos, votacion_abierta
+        `SELECT id, anio, nombre, descripcion, es_videos, votacion_abierta, ganador_nominacion_id
          FROM categorias WHERE anio = ? ORDER BY id`,
         [anio]
       ),
@@ -86,8 +87,9 @@ router.get(
     const resultado: CategoriaEstado[] = categorias.map((c) => {
       const nominados = [...(nominacionesPorCategoria.get(c.id)?.values() ?? [])];
       const votacionAbierta = !!c.votacion_abierta;
+      const { ganador_nominacion_id, ...datos } = c;
       const estado: CategoriaEstado = {
-        ...c,
+        ...datos,
         es_videos: !!c.es_videos,
         votacion_abierta: votacionAbierta,
         // Las historias no se enseñan hasta que se abren en la velada (el admin sí las ve).
@@ -100,6 +102,7 @@ router.get(
         estado.resultados = nominados
           .map((n): Resultado => ({ id: n.id, descripcion: n.descripcion, votos: votosPorNominacion.get(n.id) ?? 0 }))
           .sort((a, b) => b.votos - a.votos || a.id - b.id);
+        estado.ganador_nominacion_id = ganador_nominacion_id;
       }
       return estado;
     });
@@ -123,6 +126,32 @@ router.patch(
     if (!changes) return res.status(404).json({ error: "Categoría no encontrada" });
 
     res.json({ id: Number(req.params.id), votacion_abierta: abierta });
+  })
+);
+
+/**
+ * PUT /api/categorias/:id/ganador  { nominacion_id: number | null }  (solo admin)
+ * Guarda el ganador decidido en la gala (p. ej. tras desempatar votando en persona).
+ */
+router.put(
+  "/:id/ganador",
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const categoriaId = Number(req.params.id);
+    const nominacionId = req.body?.nominacion_id;
+    if (nominacionId !== null && !Number.isInteger(nominacionId)) {
+      return res.status(400).json({ error: "nominacion_id debe ser un número o null" });
+    }
+    if (nominacionId !== null) {
+      const nom = await get(`SELECT 1 FROM nominaciones WHERE id = ? AND categoria_id = ?`, [nominacionId, categoriaId]);
+      if (!nom) return res.status(400).json({ error: "Esa nominación no es de esta categoría" });
+    }
+    const { changes } = await run(`UPDATE categorias SET ganador_nominacion_id = ? WHERE id = ?`, [
+      nominacionId,
+      categoriaId,
+    ]);
+    if (!changes) return res.status(404).json({ error: "Categoría no encontrada" });
+    res.json({ id: categoriaId, ganador_nominacion_id: nominacionId });
   })
 );
 

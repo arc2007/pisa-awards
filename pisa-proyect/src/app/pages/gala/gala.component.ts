@@ -73,16 +73,17 @@ export class GalaComponent implements OnInit {
     return c.nominados
       .map((n) => ({ nom: n, votos: votos.get(n.id) ?? 0 }))
       .sort((a, b) => b.votos - a.votos)
-      .map((r) => ({ ...r, pct: (r.votos / max) * 100, ganador: r.votos > 0 && r.votos === max }));
+      .map((r) => ({ ...r, pct: (r.votos / max) * 100, masVotado: r.votos > 0 && r.votos === max }))
+      // Si ya hay ganador guardado (desempate en persona), manda ese.
+      .map((r) => ({ ...r, ganador: c.ganador_nominacion_id ? r.nom.id === c.ganador_nominacion_id : r.masVotado }));
   });
+  /** Empate a votos sin ganador decidido todavía: hay que votar en persona. */
+  readonly empate = computed(
+    () => !this.cat()?.ganador_nominacion_id && this.ranking().filter((r) => r.masVotado).length > 1,
+  );
+  readonly empatadosLista = computed(() => this.ranking().filter((r) => r.masVotado));
   readonly totalVotos = computed(() => this.ranking().reduce((s, r) => s + r.votos, 0));
   readonly ganadores = computed(() => this.ranking().filter((r) => r.ganador));
-  readonly empatados = computed(() =>
-    this.ganadores()
-      .slice(1)
-      .map((g) => g.nom.descripcion)
-      .join(', '),
-  );
   /** Los que se han votado a sí mismos en la categoría actual (uno por persona). */
   readonly cornudos = computed(() => {
     const nombre = this.cat()?.nombre;
@@ -159,8 +160,32 @@ export class GalaComponent implements OnInit {
     setTimeout(() => {
       this.fase.set('votos');
       this.sonidos.sonar('revelar');
+      if (this.empate()) return; // no hay confeti hasta que se desempate
       if (this.ganadores().length) lanzarConfeti();
+      // Un ganador claro se guarda solo (para el palmarés).
+      const c = this.cat();
+      const unico = this.ganadores();
+      if (c && !c.ganador_nominacion_id && unico.length === 1) {
+        this.categoriasService.guardarGanador(c.id, unico[0].nom.id).subscribe(() => this.cargar());
+      }
     }, 2100);
+  }
+
+  /** Desempate votado en persona: el admin elige el ganador y queda guardado. */
+  elegirGanador(nominacionId: number | null): void {
+    const c = this.cat();
+    if (!c) return;
+    this.categoriasService.guardarGanador(c.id, nominacionId).subscribe(() => {
+      // Actualiza ya la categoría para que se vea al instante, y luego recarga.
+      this.categorias.update((cats) =>
+        cats.map((x) => (x.id === c.id ? { ...x, ganador_nominacion_id: nominacionId } : x)),
+      );
+      if (nominacionId) {
+        this.sonidos.sonar('revelar');
+        lanzarConfeti();
+      }
+      this.cargar();
+    });
   }
 
   /** Categorías "historia": se abren aquí para que voten en directo desde el móvil. */

@@ -18,6 +18,11 @@ export class CategoriasService {
     return this.http.patch(`${environment.apiUrl}/categorias/${categoriaId}`, { votacion_abierta: abierta });
   }
 
+  /** Solo admin: guarda el ganador de una categoría (null = borrarlo). */
+  guardarGanador(categoriaId: number, nominacionId: number | null): Observable<unknown> {
+    return this.http.put(`${environment.apiUrl}/categorias/${categoriaId}/ganador`, { nominacion_id: nominacionId });
+  }
+
   /** URL del vídeo de una nominación (lo sirve el backend, con sesión). */
   videoUrl(video: string): string {
     return `${environment.apiUrl}/videos/${video}`;
