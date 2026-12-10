@@ -6,7 +6,9 @@ import { requireAuth } from "./middleware/auth";
 import { migrarPasswordsPlanas } from "./passwords";
 import authRoutes from "./routes/auth";
 import categoriasRoutes from "./routes/categorias";
+import comentariosRoutes from "./routes/comentarios";
 import galaRoutes from "./routes/gala";
+import gifsRoutes from "./routes/gifs";
 import palmaresRoutes from "./routes/palmares";
 import usuariosRoutes from "./routes/usuarios";
 import votosRoutes from "./routes/votos";
@@ -32,6 +34,8 @@ app.use("/api/votos", requireAuth, votosRoutes);
 app.use("/api/palmares", requireAuth, palmaresRoutes);
 app.use("/api/usuarios", requireAuth, usuariosRoutes);
 app.use("/api/gala", requireAuth, galaRoutes);
+app.use("/api/comentarios", requireAuth, comentariosRoutes);
+app.use("/api/gifs", requireAuth, gifsRoutes);
 app.use("/api/videos", requireAuth, estaticoPrivado(videosDir));
 
 // GET /api/sonidos -> lista de sonidos subidos; /api/sonidos/<archivo> -> el audio

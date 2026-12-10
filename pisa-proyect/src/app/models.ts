@@ -61,3 +61,26 @@ export interface Autovoto {
   veces: number;
   ultimo: string;
 }
+
+/** Mensaje del chat de un premio (texto, GIF o los dos). */
+export interface Comentario {
+  id: number;
+  categoria_id: number;
+  texto: string | null;
+  gif_url: string | null;
+  gif_ancho: number | null;
+  gif_alto: number | null;
+  /** UTC, formato SQLite: "2026-12-10 09:30:00". */
+  creado_en: string;
+  usuario: Pick<Usuario, 'id' | 'username' | 'display_name'>;
+}
+
+/** GIF de la búsqueda (Klipy, a través del backend). */
+export interface Gif {
+  id: string;
+  titulo: string;
+  preview: string;
+  url: string;
+  ancho: number;
+  alto: number;
+}

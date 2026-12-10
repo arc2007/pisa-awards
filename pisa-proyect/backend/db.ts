@@ -138,6 +138,19 @@ function crearTablas(): Promise<void> {
       PRIMARY KEY (palmares_id, usuario_id)
     );
 
+    -- Chat de cada premio: texto y/o GIF (de Klipy)
+    CREATE TABLE IF NOT EXISTS comentarios (
+      id           INTEGER PRIMARY KEY AUTOINCREMENT,
+      categoria_id INTEGER NOT NULL REFERENCES categorias(id),
+      usuario_id   INTEGER NOT NULL REFERENCES usuarios(id),
+      texto        TEXT,
+      gif_url      TEXT,
+      gif_ancho    INTEGER,
+      gif_alto     INTEGER,
+      creado_en    TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS ix_comentarios_categoria ON comentarios(categoria_id, id);
+
     CREATE UNIQUE INDEX IF NOT EXISTS ux_nominacion_usuarios ON nominacion_usuarios(nominacion_id, usuario_id);
     CREATE UNIQUE INDEX IF NOT EXISTS ux_votos_votante_categoria ON votos(votante_id, categoria_id);
     CREATE INDEX IF NOT EXISTS ix_nominaciones_categoria ON nominaciones(categoria_id);

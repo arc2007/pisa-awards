@@ -29,6 +29,11 @@ pisa-proyect/
 | GET    | `/api/usuarios`    | token | Participantes (sin contraseñas)                           |
 | GET    | `/api/gala/autovotos` | admin | Quién se ha votado a sí mismo este año (muro de la vergüenza) |
 | GET    | `/api/sonidos`     | token | Lista de sonidos subidos a `<SQLITE_DIR>/sonidos`          |
+| GET    | `/api/comentarios?categoria_id=X[&desde=ID]` | token | Chat del premio (con `desde`, solo los nuevos) |
+| GET    | `/api/comentarios/conteos` | token | Nº de comentarios por premio del año actual          |
+| POST   | `/api/comentarios` | token | `{ categoria_id, texto?, gif?: { url, ancho, alto } }`    |
+| DELETE | `/api/comentarios/:id` | autor/admin | Borra un comentario                                |
+| GET    | `/api/gifs?q=...`  | token | Búsqueda de GIFs en Klipy (sin `q`: populares)            |
 
 El servidor sabe quién eres por el token: no puedes votar por otro, ni votarte a ti mismo,
 y solo el admin recibe los resultados. Las sesiones duran 30 días.
@@ -93,6 +98,22 @@ fly ssh sftp shell        # put clip.mp4 /data/videos/2026/clip.mp4
 - **Sonidos**: cada toque suena un efecto aleatorio (20 sintetizados en el navegador, sin descargar nada).
   Para añadir más, sube mp3/ogg/wav a `<SQLITE_DIR>/sonidos` (en Fly, `/data/sonidos`) y entran en la rueda.
   Botón 🔊/🔇 en la cabecera.
+
+## Comentarios y GIFs
+
+- Cada premio tiene su chat (botón «💬 Comentarios» al abrirlo en Votar). Sin sockets: mientras el chat
+  está abierto pregunta cada 4 s por mensajes nuevos, así la máquina de Fly se sigue apagando cuando no hay nadie.
+- Las historias cerradas tampoco se pueden comentar hasta que se abren en la velada.
+- Cada uno borra sus comentarios; el admin, cualquiera.
+- Los GIFs vienen de [KLIPY](https://klipy.com/docs). La clave **no va en el código** (el repo es público):
+
+```bash
+fly secrets set KLIPY_API_KEY=...        # producción
+KLIPY_API_KEY=... npm run dev            # local (en backend/)
+```
+
+  La clave de test da 100 llamadas por **hora**: el backend guarda cada búsqueda 1 h en memoria y, si Klipy
+  dice que se ha agotado, deja de llamar 5 min. Sin clave, el chat funciona igual pero sin GIFs.
 
 ## Despliegue
 

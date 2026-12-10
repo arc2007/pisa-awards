@@ -30,6 +30,9 @@
           <span class="numero">{{ i + 1 }}</span>
           <span class="nombre">{{ cat.nombre }}</span>
 
+          @if (!bloqueada(cat) && conteoComentarios()[cat.id]) {
+            <span class="conteo-chat" aria-label="Comentarios">💬 {{ conteoComentarios()[cat.id] }}</span>
+          }
           @if (bloqueada(cat)) {
             <span class="chip chip-velada">🔒 Velada</span>
           } @else if (cat.haVotado) {
@@ -118,6 +121,13 @@
                 </div>
               }
             </div>
+
+            <button class="btn btn-ghost abrir-chat" (click)="abrirChat(cat)">
+              💬 Comentarios
+              @if (conteoComentarios()[cat.id]; as n) {
+                <span class="num-chat">{{ n }}</span>
+              }
+            </button>
           </div>
         }
       </li>

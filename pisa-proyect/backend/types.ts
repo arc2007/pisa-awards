@@ -59,6 +59,30 @@ export interface Autovoto {
   ultimo: string;
 }
 
+/** Mensaje del chat de un premio (texto, GIF o los dos). */
+export interface Comentario {
+  id: number;
+  categoria_id: number;
+  texto: string | null;
+  gif_url: string | null;
+  gif_ancho: number | null;
+  gif_alto: number | null;
+  creado_en: string;
+  usuario: Pick<Usuario, "id" | "username" | "display_name">;
+}
+
+/** GIF de la búsqueda (Klipy), ya reducido a lo que usa la app. */
+export interface Gif {
+  id: string;
+  titulo: string;
+  /** Miniatura para el selector. */
+  preview: string;
+  /** Versión que se guarda en el comentario. */
+  url: string;
+  ancho: number;
+  alto: number;
+}
+
 declare global {
   namespace Express {
     interface Request {

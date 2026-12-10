@@ -1,0 +1,95 @@
+<div class="chat">
+  <header class="cabecera">
+    <div>
+      <p class="etiqueta">💬 Comentarios</p>
+      <h2>{{ data.categoriaNombre }}</h2>
+    </div>
+    <button class="cerrar" mat-dialog-close aria-label="Cerrar">✕</button>
+  </header>
+
+  <div class="mensajes" #lista>
+    @if (cargando()) {
+      <p class="vacio">Cargando… 🐸</p>
+    } @else if (!comentarios().length) {
+      <p class="vacio">Haz campaña, coño.<br />Gana algo en tu vida miserable 🐸</p>
+    }
+
+    @for (c of comentarios(); track c.id; let i = $index) {
+      @let mio = esMio(c);
+      <div class="mensaje" [class.mio]="mio" [class.seguido]="seguido(i)">
+        @if (!mio) {
+          <div class="foto">
+            @if (!seguido(i)) {
+              <app-avatar [username]="c.usuario.username" [nombre]="c.usuario.display_name" style="--avatar: 32px" />
+            }
+          </div>
+        }
+        <div class="burbuja" [class.solo-gif]="c.gif_url && !c.texto">
+          @if (!mio && !seguido(i)) {
+            <span class="autor">{{ c.usuario.display_name }}</span>
+          }
+          @if (c.gif_url) {
+            <img
+              class="gif"
+              [src]="c.gif_url"
+              [attr.width]="c.gif_ancho"
+              [attr.height]="c.gif_alto"
+              alt="GIF"
+              loading="lazy"
+              (load)="alCargarImagen()"
+            />
+          }
+          @if (c.texto) {
+            <p class="texto">{{ c.texto }}</p>
+          }
+          <span class="pie">
+            {{ hora(c) }}
+            @if (puedeBorrar(c)) {
+              <button class="borrar" data-sin-sonido (click)="borrar(c)" aria-label="Borrar comentario">🗑</button>
+            }
+          </span>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (panelGifs()) {
+    <div class="panel-gifs">
+      <input
+        class="buscar"
+        type="search"
+        placeholder="Buscar GIF…"
+        [(ngModel)]="busqueda"
+        (ngModelChange)="alEscribirBusqueda()"
+        maxlength="50"
+        autocomplete="off"
+      />
+      <div class="rejilla">
+        @if (buscandoGifs()) {
+          <p class="aviso">Buscando…</p>
+        } @else if (errorGifs(); as error) {
+          <p class="aviso">{{ error }}</p>
+        }
+        @for (g of gifs(); track g.id) {
+          <button class="gif-opcion" (click)="enviar(g)" [disabled]="enviando()" [attr.aria-label]="g.titulo || 'GIF'">
+            <img [src]="g.preview" [alt]="g.titulo" loading="lazy" />
+          </button>
+        }
+      </div>
+      <p class="credito">GIFs de KLIPY</p>
+    </div>
+  }
+
+  <form class="escribir" (ngSubmit)="enviar()" data-sin-sonido>
+    <button type="button" class="btn-gif" [class.activo]="panelGifs()" (click)="alternarGifs()">GIF</button>
+    <input
+      name="texto"
+      [(ngModel)]="texto"
+      placeholder="Escribe algo…"
+      maxlength="500"
+      autocomplete="off"
+      enterkeyhint="send"
+    />
+    <button type="submit" class="enviar" [disabled]="!texto.trim() || enviando()" aria-label="Enviar">➤</button>
+  </form>
+</div>

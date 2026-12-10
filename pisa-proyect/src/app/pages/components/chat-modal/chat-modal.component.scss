@@ -1,0 +1,278 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+  color: #fff;
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+}
+
+.etiqueta {
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cerrar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ---------- Mensajes ---------- */
+.mensajes {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.8rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  overscroll-behavior: contain;
+}
+
+.vacio {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.mensaje {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  max-width: 85%;
+
+  &.seguido {
+    margin-top: -0.25rem;
+  }
+
+  &.mio {
+    align-self: flex-end;
+
+    .burbuja {
+      background: var(--brand);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+    .pie {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+}
+
+.foto {
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.burbuja {
+  min-width: 0;
+  padding: 0.45rem 0.7rem 0.35rem;
+  border-radius: var(--radius-sm);
+  border-bottom-left-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(15, 61, 31, 0.08);
+
+  &.solo-gif {
+    padding: 0.3rem;
+  }
+}
+
+.autor {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.gif {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.solo-gif .pie {
+  padding: 0 0.3rem;
+}
+
+.borrar {
+  border: none;
+  background: none;
+  padding: 0 0.1rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* ---------- Selector de GIFs ---------- */
+.panel-gifs {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.6rem 0.7rem 0.3rem;
+}
+
+.buscar {
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 16px; /* evita el zoom automático de iOS */
+  outline: none;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 104px;
+  gap: 0.35rem;
+  height: 34vh;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+  align-content: start;
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  margin: 1.5rem 0;
+}
+
+.gif-opcion {
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.credito {
+  margin: 0.3rem 0 0;
+  text-align: right;
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+/* ---------- Caja de escribir ---------- */
+.escribir {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.7rem calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+
+    &:focus {
+      border-color: var(--brand-2);
+    }
+  }
+}
+
+.btn-gif {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  background: none;
+  color: var(--brand);
+  font-weight: 900;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &.activo {
+    background: var(--brand);
+    color: #fff;
+  }
+}
+
+.enviar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--brand-dark);
+  font-size: 1.05rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}

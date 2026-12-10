@@ -5,11 +5,13 @@ import { FECHA_VELADA } from '../../config';
 import { Categoria, Nominacion } from '../../models';
 import { AuthService } from '../../services/auth.service';
 import { CategoriasService } from '../../services/categorias.service';
+import { ComentariosService } from '../../services/comentarios.service';
 import { SonidosService } from '../../services/sonidos.service';
 import { ToastService } from '../../services/toast.service';
 import { VotosService } from '../../services/votos.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { lanzarConfeti } from '../../shared/confeti';
+import { ChatModalComponent, ChatModalData } from '../components/chat-modal/chat-modal.component';
 import { AutovotoModalComponent, AutovotoModalData } from '../components/autovoto-modal/autovoto-modal.component';
 import { VotarModalComponent, VotarModalData } from '../components/votar-modal/votar-modal.component';
 
@@ -39,6 +41,7 @@ export class CategoriasListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private categoriasService = inject(CategoriasService);
   private votosService = inject(VotosService);
+  private comentariosService = inject(ComentariosService);
   private sonidos = inject(SonidosService);
   private toast = inject(ToastService);
   private auth = inject(AuthService);
@@ -47,6 +50,8 @@ export class CategoriasListComponent implements OnInit {
   readonly categorias = signal<Categoria[]>([]);
   readonly loading = signal(true);
   readonly categoriaAbierta = signal<number | null>(null);
+  /** Comentarios por categoría (para el contador del botón de chat). */
+  readonly conteoComentarios = signal<Record<number, number>>({});
   readonly anio = computed(() => this.categorias()[0]?.anio ?? new Date().getFullYear());
 
   /** Progreso: solo cuentan las categorías que ya se pueden votar. */
@@ -113,6 +118,25 @@ export class CategoriasListComponent implements OnInit {
     });
   }
 
+  abrirChat(cat: Categoria): void {
+    const data: ChatModalData = { categoriaId: cat.id, categoriaNombre: cat.nombre };
+    this.dialog
+      .open(ChatModalComponent, {
+        data,
+        width: '520px',
+        maxWidth: '96vw',
+        height: '88vh',
+        panelClass: 'chat-dialog',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .subscribe(() => this.cargarConteos());
+  }
+
+  private cargarConteos(): void {
+    this.comentariosService.conteos().subscribe({ next: (c) => this.conteoComentarios.set(c), error: () => {} });
+  }
+
   videoUrl(video: string): string {
     return this.categoriasService.videoUrl(video);
   }
@@ -154,6 +178,7 @@ export class CategoriasListComponent implements OnInit {
       next: (cats) => {
         this.categorias.set(cats);
         this.loading.set(false);
+        this.cargarConteos();
       },
       error: () => {
         this.loading.set(false);
