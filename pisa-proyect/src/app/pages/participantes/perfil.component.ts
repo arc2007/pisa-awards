@@ -17,7 +17,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
         <h1>{{ p.display_name }}</h1>
         <p>{{ p.rol === 'externo' ? 'Pisarrana de reparto' : '@' + p.username }}</p>
         <div class="stats">
-          <div><strong>{{ p.premios.length }}</strong><span>trofeos</span></div>
+          <div><strong>{{ p.trofeos }}</strong><span>trofeos</span></div>
           <div><strong>{{ anios().length }}</strong><span>años ganando</span></div>
           <div><strong>{{ nominaciones().length }}</strong><span>nominaciones {{ anioActual() }}</span></div>
         </div>

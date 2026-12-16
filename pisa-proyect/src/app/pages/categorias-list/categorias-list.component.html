@@ -1,6 +1,14 @@
 @if (loading()) {
   <p class="cargando">Cargando categorías… 🐸</p>
 } @else {
+  @if (escrutinio(); as e) {
+    <section class="escrutinio" aria-label="Escrutinio">
+      <span class="escrutinio-titulo">🗳️ Escrutinio</span>
+      <span class="escrutinio-num"><strong>{{ e.completos }}</strong>/{{ e.total }} votados</span>
+      <span class="escrutinio-barra"><span [style.width.%]="e.total ? (e.completos / e.total) * 100 : 0"></span></span>
+    </section>
+  }
+
   <section class="resumen card">
     <div class="resumen-texto">
       <h1>Votaciones {{ anio() }}</h1>
@@ -20,6 +28,7 @@
     <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
       <span [style.width.%]="progreso()"></span>
     </div>
+    <button class="btn btn-ghost abrir-guia" (click)="abrirGuia()">📖 Guía de premios</button>
   </section>
 
   <ul class="lista">
@@ -33,7 +42,9 @@
           @if (!bloqueada(cat) && conteoComentarios()[cat.id]) {
             <span class="conteo-chat" aria-label="Comentarios">💬 {{ conteoComentarios()[cat.id] }}</span>
           }
-          @if (bloqueada(cat)) {
+          @if (bloqueada(cat) && cat.solo_admin) {
+            <span class="chip chip-velada">👑 Lo vota el admin</span>
+          } @else if (bloqueada(cat)) {
             <span class="chip chip-velada">🔒 Velada</span>
           } @else if (cat.haVotado) {
             <span class="chip chip-ok">✓ Votado</span>
@@ -133,4 +144,8 @@
       </li>
     }
   </ul>
+}
+
+@if (celebrando()) {
+  <app-fin-votacion (cerrar)="celebrando.set(false)" />
 }

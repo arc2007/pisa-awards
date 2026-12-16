@@ -61,6 +61,13 @@ async function migrar(): Promise<void> {
   if (!columnas.some((c) => c.name === "ganador_nominacion_id")) {
     await run(`ALTER TABLE categorias ADD COLUMN ganador_nominacion_id INTEGER REFERENCES nominaciones(id)`);
   }
+  if (!columnas.some((c) => c.name === "orden")) {
+    // Orden oficial de entrega/votación; lo fija el seed según la posición en seed-data/<año>.ts.
+    await run(`ALTER TABLE categorias ADD COLUMN orden INTEGER`);
+  }
+  if (!columnas.some((c) => c.name === "solo_admin")) {
+    await run(`ALTER TABLE categorias ADD COLUMN solo_admin INTEGER NOT NULL DEFAULT 0`);
+  }
   await run(`CREATE INDEX IF NOT EXISTS ix_categorias_anio ON categorias(anio)`);
 }
 
@@ -85,7 +92,11 @@ function crearTablas(): Promise<void> {
       -- 0 = categoría de historias que se vota en la velada (el admin la abre)
       votacion_abierta INTEGER NOT NULL DEFAULT 1,
       -- Ganador decidido en la gala (desempate a mano o el más votado al desvelar)
-      ganador_nominacion_id INTEGER REFERENCES nominaciones(id)
+      ganador_nominacion_id INTEGER REFERENCES nominaciones(id),
+      -- Orden oficial de entrega/votación (posición en seed-data/<año>.ts)
+      orden INTEGER,
+      -- 1 = solo vota el admin (los demás la ven bloqueada)
+      solo_admin INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS nominaciones (

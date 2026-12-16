@@ -18,7 +18,7 @@ export const edicion2025: EdicionSeed = {
         ["Santiago Botas", ["botas"]],
         ["Andrés Fernández", ["andres"]],
         ["Pablo Cabezas", ["cabezas"]],
-        ["Gonzalo Vargas", ["vargas"]],
+        ["Jorge Cojo", ["cojo"]],
       ],
     },
     {
@@ -43,7 +43,7 @@ export const edicion2025: EdicionSeed = {
       nombre: "Más putero",
       nominaciones: [
         ["Daniel García", ["nigy"]],
-        ["Pablo Cabezas", ["cabezas"]],
+        ["Cubo", ["cubo"]],
         ["Santiago Botas", ["botas"]],
         ["Alberto Rey", ["rey"]],
       ],
@@ -72,7 +72,7 @@ export const edicion2025: EdicionSeed = {
         ["Santiago Botas", ["botas"]],
         ["Gonzalo Vega", ["vega"]],
         ["Andrés Fernández", ["andres"]],
-        ["Jorge Cojo", ["cojo"]],
+        ["Miguel Ángel", ["migu"]],
       ],
     },
     {
@@ -80,15 +80,15 @@ export const edicion2025: EdicionSeed = {
       nominaciones: [
         ["Joaquín González", ["juaco"]],
         ["Mario Elvira", ["rubita"]],
+        ["Cubo", ["cubo"]],
         ["Andrés Fernández", ["andres"]],
-        ["Santiago Botas", ["botas"]],
       ],
     },
     {
       nombre: "Mayor druida",
       nominaciones: [
         ["Gramo de farla y cri un martes laborable en piwi cubo laburando al día siguiente", ["cubo"]],
-        ["El Cuerdo truca batido de protes a El Loco", []],
+        ["El Cuerdo truca batido de protes a El Loco", ["juaco"]], // El Cuerdo = Juaco
         ["Migu Andy dando popperazos con pipazos con una manzana en una esquina del chapan", ["migu", "andres"]],
       ],
     },

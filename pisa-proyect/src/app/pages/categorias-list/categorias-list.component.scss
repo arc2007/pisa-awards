@@ -37,6 +37,57 @@
   }
 }
 
+.abrir-guia {
+  margin-top: 0.8rem;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Escrutinio (arriba del todo) ---------- */
+.escrutinio {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+}
+.escrutinio-titulo {
+  font-weight: 800;
+  color: var(--brand);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+}
+.escrutinio-num {
+  justify-self: end;
+  color: var(--muted);
+  strong {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+}
+.escrutinio-barra {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    background: var(--brand-2);
+    transition: width 0.4s ease;
+  }
+}
+
 .resumen .velada {
   margin-top: -0.4rem;
   font-size: 0.85rem;

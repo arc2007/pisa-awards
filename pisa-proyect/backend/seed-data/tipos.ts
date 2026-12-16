@@ -17,6 +17,8 @@ export interface CategoriaSeed {
   es_videos?: boolean;
   /** Categoría de historias: la votación empieza cerrada y el admin la abre en la velada. */
   en_velada?: boolean;
+  /** Solo la vota el admin; los demás la ven bloqueada y no les cuenta en el progreso. */
+  solo_admin?: boolean;
   nominaciones: NominacionSeed[];
 }
 

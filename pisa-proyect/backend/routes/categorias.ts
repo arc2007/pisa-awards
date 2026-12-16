@@ -38,10 +38,11 @@ router.get(
         descripcion: string | null;
         es_videos: number;
         votacion_abierta: number;
+        solo_admin: number;
         ganador_nominacion_id: number | null;
       }>(
-        `SELECT id, anio, nombre, descripcion, es_videos, votacion_abierta, ganador_nominacion_id
-         FROM categorias WHERE anio = ? ORDER BY id`,
+        `SELECT id, anio, nombre, descripcion, es_videos, votacion_abierta, solo_admin, ganador_nominacion_id
+         FROM categorias WHERE anio = ? ORDER BY orden IS NULL, orden, id`,
         [anio]
       ),
       all<FilaNominacion>(
@@ -92,6 +93,7 @@ router.get(
         ...datos,
         es_videos: !!c.es_videos,
         votacion_abierta: votacionAbierta,
+        solo_admin: !!c.solo_admin,
         // Las historias no se enseñan hasta que se abren en la velada (el admin sí las ve).
         nominados: votacionAbierta || esAdmin ? nominados : [],
         haVotado: miVoto.has(c.id),

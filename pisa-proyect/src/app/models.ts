@@ -29,6 +29,8 @@ export interface Categoria {
   es_videos: boolean;
   /** false = historias que se votan en la velada; el admin la abre en ese momento. */
   votacion_abierta: boolean;
+  /** Solo la vota el admin (p. ej. Ganador de las pisalimpiadas); los demás la ven bloqueada. */
+  solo_admin: boolean;
   /** Vacío para los no admin mientras la votación esté cerrada. */
   nominados: Nominacion[];
   haVotado: boolean;

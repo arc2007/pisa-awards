@@ -10,6 +10,7 @@ import { all, get, initDb, run } from "./db";
 import { generarPassword, hashPassword } from "./passwords";
 import { edicion2025 } from "./seed-data/2025";
 import { edicion2026 } from "./seed-data/2026";
+import { DESCRIPCIONES } from "./seed-data/descripciones";
 import { palmares } from "./seed-data/palmares";
 import type { EdicionSeed } from "./seed-data/tipos";
 import { TRAMPA } from "./seed-data/trampa";
@@ -39,13 +40,22 @@ async function obtenerOCrear(select: string, selectParams: unknown[], insert: st
 }
 
 async function seedEdicion(edicion: EdicionSeed, idPorUsername: Map<string, number>): Promise<void> {
-  for (const cat of edicion.categorias) {
+  for (const [orden, cat] of edicion.categorias.entries()) {
     const categoriaId = await obtenerOCrear(
       `SELECT id FROM categorias WHERE anio = ? AND nombre = ?`,
       [edicion.anio, cat.nombre],
       `INSERT INTO categorias (anio, nombre, es_videos, votacion_abierta) VALUES (?, ?, ?, ?)`,
       [edicion.anio, cat.nombre, cat.es_videos ? 1 : 0, cat.en_velada ? 0 : 1]
     );
+    // El orden (entrega y votación) sí se sobrescribe: manda la posición en seed-data/<año>.ts.
+    await run(`UPDATE categorias SET orden = ?, solo_admin = ? WHERE id = ?`, [
+      orden,
+      cat.solo_admin ? 1 : 0,
+      categoriaId,
+    ]);
+    // La descripción (guía de premios) sí se sobrescribe, para poder corregirla y volver a ejecutar.
+    const descripcion = DESCRIPCIONES[cat.nombre];
+    if (descripcion) await run(`UPDATE categorias SET descripcion = ? WHERE id = ?`, [descripcion, categoriaId]);
 
     for (const [descripcion, usernames, video] of cat.nominaciones) {
       const nominacionId = await obtenerOCrear(

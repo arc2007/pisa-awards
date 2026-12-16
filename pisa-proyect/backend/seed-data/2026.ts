@@ -1,7 +1,9 @@
-import type { EdicionSeed } from "./tipos";
+import type { EdicionSeed, NominacionSeed } from "./tipos";
+import { usuarios } from "./usuarios";
 
 export const edicion2026: EdicionSeed = {
   anio: 2026,
+  // Orden OFICIAL de entrega y de votación (Andrés, 12/12/2026), en packs de 2.
   categorias: [
     {
       nombre: "Mejor creador de memes",
@@ -31,12 +33,12 @@ export const edicion2026: EdicionSeed = {
       ],
     },
     {
-      nombre: "Mayor liado",
+      nombre: "Ghandi",
       nominaciones: [
-        ["Mario Elvira", ["rubita"]],
-        ["Pablo Cabezas", ["cabezas"]],
         ["Joaquín González", ["juaco"]],
+        ["Mario Elvira", ["rubita"]],
         ["Andrés Fernández", ["andres"]],
+        ["Álvaro Olivares", ["olivares"]],
       ],
     },
     {
@@ -45,7 +47,7 @@ export const edicion2026: EdicionSeed = {
         ["Santiago Botas", ["botas"]],
         ["Pablo Cabezas", ["cabezas"]],
         ["Daniel García", ["nigy"]],
-        ["Joaquín González", ["juaco"]],
+        ["Cubo", ["cubo"]],
       ],
     },
     {
@@ -58,13 +60,20 @@ export const edicion2026: EdicionSeed = {
       ],
     },
     {
-      nombre: "Mayor masonada",
+      nombre: "Mayor liado",
+      nominaciones: [
+        ["Mario Elvira", ["rubita"]],
+        ["Pablo Cabezas", ["cabezas"]],
+        ["Joaquín González", ["juaco"]],
+        ["Andrés Fernández", ["andres"]],
+      ],
+    },
+    {
+      nombre: "Mayor blackout",
       en_velada: true,
       nominaciones: [
-        ["Black Friday", ["botas"]],
-        ["Dani se encara con Moi", ["nigy"]],
-        ["Botas y Andrés se dejan únicas llaves en baño caseta feria", ["botas", "andres"]],
-        ["Mario en Toros", ["rubita"]],
+        ["Juanillo la noche de los premios", ["redon"]],
+        ["Redonyahu la noche de alerón", ["redon"]],
       ],
     },
     {
@@ -77,20 +86,21 @@ export const edicion2026: EdicionSeed = {
       ],
     },
     {
+      nombre: "Mayor performance del año",
+      en_velada: true,
+      nominaciones: [
+        ["Botas vuelve de la feria", ["botas"]],
+        ["Andrés noche gratis octogon", ["andres"]],
+        ["Polla y huevos en Mallorca", ["cabezas", "botas", "andres", "nigy"]],
+        ["Año laboral Joaquín", ["juaco"]],
+      ],
+    },
+    {
       nombre: "Most funny player",
       nominaciones: [
         ["Joaquín González", ["juaco"]],
         ["Mario Elvira", ["rubita"]],
-        ["Cubo", ["cubo"]],
-        ["Andrés Fernández", ["andres"]],
-      ],
-    },
-    {
-      nombre: "Mejor borracho",
-      nominaciones: [
         ["Álvaro Olivares", ["olivares"]],
-        ["Cubo", ["cubo"]],
-        ["Joaquín González", ["juaco"]],
         ["Andrés Fernández", ["andres"]],
       ],
     },
@@ -105,30 +115,31 @@ export const edicion2026: EdicionSeed = {
       ],
     },
     {
-      nombre: "Mayor performance del año",
-      en_velada: true,
+      nombre: "Mejor pisarranas de reparto",
       nominaciones: [
-        ["Botas vuelve de la feria", ["botas"]],
-        ["Andrés noche gratis octogon", ["andres"]],
-        ["Polla y huevos en Mallorca", ["cabezas", "botas", "andres", "nigy"]],
-        ["Año laboral Joaquín", ["juaco"]],
+        ["Alex", ["alex"]],
+        ["Torres", ["torres"]],
+        ["Igna", ["igna"]],
+        ["Edu", ["edu"]],
       ],
     },
     {
-      nombre: "Mayor blackout",
+      nombre: "Mayor masonada",
       en_velada: true,
       nominaciones: [
-        ["Juanillo la noche de los premios", ["redon"]],
-        ["Redonyahu la noche de alerón", ["redon"]],
+        ["Black Friday", ["botas"]],
+        ["Dani se encara con Moi", ["nigy"]],
+        ["Botas y Andrés se dejan únicas llaves en baño caseta feria", ["botas", "andres"]],
+        ["Mario en Toros", ["rubita"]],
       ],
     },
     {
-      nombre: "Ghandi",
+      nombre: "Mejor borracho",
       nominaciones: [
-        ["Joaquín González", ["juaco"]],
-        ["Mario Elvira", ["rubita"]],
-        ["Andrés Fernández", ["andres"]],
         ["Álvaro Olivares", ["olivares"]],
+        ["Cubo", ["cubo"]],
+        ["Joaquín González", ["juaco"]],
+        ["Andrés Fernández", ["andres"]],
       ],
     },
     {
@@ -142,13 +153,10 @@ export const edicion2026: EdicionSeed = {
       ],
     },
     {
-      nombre: "Mejor pisarranas de reparto",
-      nominaciones: [
-        ["Alex", ["alex"]],
-        ["Torres", ["torres"]],
-        ["Igna", ["igna"]],
-        ["Edu", ["edu"]],
-      ],
+      // Lo decide el admin según el resultado de las pisalimpiadas; puede ganar cualquiera.
+      nombre: "Ganador de las pisalimpiadas",
+      solo_admin: true,
+      nominaciones: usuarios.map((u): NominacionSeed => [u.display_name, [u.username]]),
     },
     {
       // Premio trampa (va el último, también en la gala): votar a Mario cuenta como

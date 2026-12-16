@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { anioActual, get, run } from "../db";
+import { all, anioActual, get, run } from "../db";
 import { asyncHandler } from "../middleware/auth";
 import { TRAMPA } from "../seed-data/trampa";
 
@@ -25,9 +25,10 @@ router.post(
       descripcion: string;
       anio: number;
       votacion_abierta: number;
+      solo_admin: number;
       es_mia: number;
     }>(
-      `SELECT n.categoria_id, c.nombre AS categoria, n.descripcion, c.anio, c.votacion_abierta,
+      `SELECT n.categoria_id, c.nombre AS categoria, n.descripcion, c.anio, c.votacion_abierta, c.solo_admin,
               EXISTS(SELECT 1 FROM nominacion_usuarios nu
                      WHERE nu.nominacion_id = n.id AND nu.usuario_id = ?) AS es_mia
        FROM nominaciones n JOIN categorias c ON c.id = n.categoria_id
@@ -36,6 +37,9 @@ router.post(
     );
 
     if (!nominacion) return res.status(404).json({ error: "Nominación no encontrada" });
+    if (nominacion.solo_admin && req.usuario!.rol !== "admin") {
+      return res.status(403).json({ error: "Este premio solo lo vota el admin" });
+    }
 
     if (nominacion.categoria === TRAMPA.categoria && nominacion.descripcion === TRAMPA.nominacion) {
       const alberto = await get<{ id: number; es_mia: number }>(
@@ -71,6 +75,35 @@ router.post(
     }
 
     res.json({ categoria_id: nominacion.categoria_id, nominacion_id: nominacionId, autovoto });
+  })
+);
+
+/**
+ * GET /api/votos/escrutinio
+ * Cuánta gente ha votado ya todas las categorías abiertas de la edición actual
+ * (solo cuentan las ranas, no los pisarranas de reparto). No dice quién ni qué.
+ */
+router.get(
+  "/escrutinio",
+  asyncHandler(async (_req, res) => {
+    const anio = await anioActual();
+    const abiertas = await get<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM categorias WHERE anio = ? AND votacion_abierta = 1 AND solo_admin = 0`,
+      [anio]
+    );
+    const categorias = abiertas?.n ?? 0;
+    const completos = await all<{ votante_id: number }>(
+      `SELECT v.votante_id
+       FROM votos v
+       JOIN categorias c ON c.id = v.categoria_id
+       JOIN usuarios u   ON u.id = v.votante_id
+       WHERE c.anio = ? AND c.votacion_abierta = 1 AND c.solo_admin = 0 AND u.rol <> 'externo'
+       GROUP BY v.votante_id
+       HAVING COUNT(*) >= ?`,
+      [anio, categorias]
+    );
+    const total = (await get<{ n: number }>(`SELECT COUNT(*) AS n FROM usuarios WHERE rol <> 'externo'`))!.n;
+    res.json({ completos: categorias ? completos.length : 0, total });
   })
 );
 

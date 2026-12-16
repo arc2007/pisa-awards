@@ -19,7 +19,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
         <a class="persona card" [routerLink]="['/participantes', p.username]">
           <app-avatar [username]="p.username" [nombre]="p.display_name" />
           <strong>{{ p.display_name }}</strong>
-          <span class="trofeos" [class.cero]="!p.premios.length">🏆 {{ p.premios.length }}</span>
+          <span class="trofeos" [class.cero]="!p.trofeos">🏆 {{ p.trofeos }}</span>
         </a>
       }
     </div>
@@ -31,7 +31,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
           <a class="persona card" [routerLink]="['/participantes', p.username]">
             <app-avatar [username]="p.username" [nombre]="p.display_name" />
             <strong>{{ p.display_name }}</strong>
-            <span class="trofeos" [class.cero]="!p.premios.length">🏆 {{ p.premios.length }}</span>
+            <span class="trofeos" [class.cero]="!p.trofeos">🏆 {{ p.trofeos }}</span>
           </a>
         }
       </div>

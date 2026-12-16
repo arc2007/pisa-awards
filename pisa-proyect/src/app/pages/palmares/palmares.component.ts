@@ -16,7 +16,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
             <span class="medalla">{{ ['🥇', '🥈', '🥉'][i] }}</span>
             <app-avatar [username]="p.username" [nombre]="p.display_name" />
             <strong>{{ p.display_name }}</strong>
-            <span class="num">{{ p.premios.length }} trofeos</span>
+            <span class="num">{{ p.trofeos }} trofeos</span>
             <div class="base">{{ i + 1 }}</div>
           </a>
         }
@@ -28,8 +28,32 @@ import { AvatarComponent } from '../../shared/avatar.component';
             <a [routerLink]="['/participantes', p.username]">
               <app-avatar [username]="p.username" [nombre]="p.display_name" />
               <span class="nombre">{{ p.display_name }}</span>
-              <span class="num">🏆 {{ p.premios.length }}</span>
+              <span class="num">🏆 {{ p.trofeos }}</span>
             </a>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (servicio.rankingPisarranas().length) {
+      <h2>Pisarranas de reparto 🛵</h2>
+      <p class="nota">Va aparte: no suma en la lista global.</p>
+      <ol class="ranking pisarranas card">
+        @for (p of servicio.rankingPisarranas(); track p.nombre) {
+          <li>
+            @if (p.username) {
+              <a [routerLink]="['/participantes', p.username]">
+                <app-avatar [username]="p.username" [nombre]="p.nombre" />
+                <span class="nombre">{{ p.nombre }}</span>
+                <span class="num">🛵 {{ p.veces }}</span>
+              </a>
+            } @else {
+              <a>
+                <app-avatar [username]="''" [nombre]="p.nombre" />
+                <span class="nombre">{{ p.nombre }}</span>
+                <span class="num">🛵 {{ p.veces }}</span>
+              </a>
+            }
           </li>
         }
       </ol>
@@ -91,6 +115,8 @@ import { AvatarComponent } from '../../shared/avatar.component';
       .num { font-weight: 800; color: #8a5a00; font-size: 0.85rem; }
     }
 
+    .nota { margin: -0.4rem 0 0.6rem; font-size: 0.8rem; color: var(--muted); }
+    .ranking.pisarranas { counter-reset: puesto 0; }
     .anios { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; margin-bottom: 0.8rem; }
     .anios .chip { border: none; padding: 0.5rem 1rem; font-size: 0.9rem; background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: var(--shadow); }
     .anios .chip.activo { background: var(--brand); color: #fff; }

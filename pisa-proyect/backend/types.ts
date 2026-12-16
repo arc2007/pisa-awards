@@ -28,6 +28,8 @@ export interface CategoriaEstado {
   es_videos: boolean;
   /** false = categoría de historias que aún no se puede votar (se abre en la velada). */
   votacion_abierta: boolean;
+  /** Solo puede votarla el admin (p. ej. Ganador de las pisalimpiadas). */
+  solo_admin: boolean;
   nominados: Nominacion[];
   haVotado: boolean;
   miVotoNominacionId: number | null;

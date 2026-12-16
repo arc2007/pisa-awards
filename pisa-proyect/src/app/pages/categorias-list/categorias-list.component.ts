@@ -8,10 +8,12 @@ import { CategoriasService } from '../../services/categorias.service';
 import { ComentariosService } from '../../services/comentarios.service';
 import { SonidosService } from '../../services/sonidos.service';
 import { ToastService } from '../../services/toast.service';
-import { VotosService } from '../../services/votos.service';
+import { Escrutinio, VotosService } from '../../services/votos.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { lanzarConfeti } from '../../shared/confeti';
 import { ChatModalComponent, ChatModalData } from '../components/chat-modal/chat-modal.component';
+import { FinVotacionComponent } from '../components/fin-votacion/fin-votacion.component';
+import { GuiaModalComponent, GuiaModalData } from '../components/guia-modal/guia-modal.component';
 import { AutovotoModalComponent, AutovotoModalData } from '../components/autovoto-modal/autovoto-modal.component';
 import { VotarModalComponent, VotarModalData } from '../components/votar-modal/votar-modal.component';
 
@@ -32,7 +34,7 @@ const FRASES_AUTOVOTO = [
 
 @Component({
   selector: 'app-categorias-list',
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, FinVotacionComponent],
   templateUrl: './categorias-list.component.html',
   styleUrls: ['./categorias-list.component.scss'],
 })
@@ -52,10 +54,16 @@ export class CategoriasListComponent implements OnInit {
   readonly categoriaAbierta = signal<number | null>(null);
   /** Comentarios por categoría (para el contador del botón de chat). */
   readonly conteoComentarios = signal<Record<number, number>>({});
+  /** Escrutinio: cuántas ranas han votado ya todo. */
+  readonly escrutinio = signal<Escrutinio | null>(null);
+  /** Animación cutre al terminar de votar todas las categorías abiertas. */
+  readonly celebrando = signal(false);
   readonly anio = computed(() => this.categorias()[0]?.anio ?? new Date().getFullYear());
 
   /** Progreso: solo cuentan las categorías que ya se pueden votar. */
-  readonly votables = computed(() => this.categorias().filter((c) => c.votacion_abierta));
+  readonly votables = computed(() =>
+    this.categorias().filter((c) => c.votacion_abierta && (!c.solo_admin || this.isAdmin())),
+  );
   readonly votadas = computed(() => this.votables().filter((c) => c.haVotado).length);
   readonly enVelada = computed(() => this.categorias().filter((c) => !c.votacion_abierta).length);
   readonly progreso = computed(() =>
@@ -70,19 +78,31 @@ export class CategoriasListComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarCategorias();
+    this.cargarEscrutinio();
 
     // En la velada el admin abre categorías: al volver a la app se ve el estado nuevo.
-    const alVolver = () => document.visibilityState === 'visible' && this.cargarCategorias();
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return;
+      this.cargarCategorias();
+      this.cargarEscrutinio();
+    };
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', alVolver));
   }
 
-  /** Bloqueada para mí: historia que aún no se ha abierto (el admin siempre puede verla). */
+  /**
+   * Bloqueada para mí: historia que aún no se ha abierto o premio que solo vota el admin
+   * (el admin siempre puede verlas).
+   */
   bloqueada(cat: Categoria): boolean {
-    return !cat.votacion_abierta && !this.isAdmin();
+    return (!cat.votacion_abierta || cat.solo_admin) && !this.isAdmin();
   }
 
   toggleCategoria(cat: Categoria): void {
+    if (cat.solo_admin && !this.isAdmin()) {
+      this.toast.mostrar('👑 Este premio lo decide el admin');
+      return;
+    }
     if (this.bloqueada(cat)) {
       this.toast.mostrar('🔒 Esta se vota en la velada');
       this.cargarCategorias(); // por si ya la han abierto
@@ -131,6 +151,22 @@ export class CategoriasListComponent implements OnInit {
       })
       .afterClosed()
       .subscribe(() => this.cargarConteos());
+  }
+
+  abrirGuia(): void {
+    const data: GuiaModalData = { anio: this.anio(), categorias: this.categorias() };
+    this.dialog.open(GuiaModalComponent, {
+      data,
+      width: '560px',
+      maxWidth: '96vw',
+      maxHeight: '88vh',
+      panelClass: 'guia-dialog',
+      autoFocus: false,
+    });
+  }
+
+  private cargarEscrutinio(): void {
+    this.votosService.escrutinio().subscribe({ next: (e) => this.escrutinio.set(e), error: () => {} });
   }
 
   private cargarConteos(): void {
@@ -204,6 +240,10 @@ export class CategoriasListComponent implements OnInit {
           this.toast.mostrar(cat.haVotado ? '✏️ Voto cambiado' : '✅ Voto guardado');
           if (!cat.haVotado) lanzarConfeti(60);
         }
+
+        const eraUltima = !cat.haVotado && this.votables().length > 0 && this.votadas() === this.votables().length - 1;
+        if (eraUltima) setTimeout(() => this.celebrando.set(true), 600);
+        this.cargarEscrutinio();
 
         if (this.isAdmin()) {
           this.cargarCategorias(); // el admin necesita los resultados recalculados
