@@ -98,6 +98,15 @@ fly ssh sftp shell        # put clip.mp4 /data/videos/2026/clip.mp4
 - **Sonidos**: cada toque suena un efecto aleatorio (20 sintetizados en el navegador, sin descargar nada).
   Para añadir más, sube mp3/ogg/wav a `<SQLITE_DIR>/sonidos` (en Fly, `/data/sonidos`) y entran en la rueda.
   Botón 🔊/🔇 en la cabecera.
+- **Sonidos de la gala**: el redoble y el desvelar usan grabaciones de `src/assets/sonidos/`, todas CC0
+  (dominio público, sin obligación de citar). Si no cargan, suenan los sintetizados. El ganador sale justo
+  cuando entra el platillo del redoble (`MS_REDOBLE` en `sonidos.service.ts`).
+
+  | Fichero         | Origen                                                                                              |
+  | --------------- | --------------------------------------------------------------------------------------------------- |
+  | `redoble.mp3`   | [Drum Roll Please.wav](https://freesound.org/people/Scheffler/sounds/201211/), Scheffler (Freesound) |
+  | `fanfarria.ogg` | [Just a random fanfare](https://opengameart.org/content/just-a-random-fanfare), Spring Spring (OpenGameArt) |
+  | `aplausos.mp3`  | [Crowd Cheering](https://freesound.org/people/SoundsExciting/sounds/365132/), SoundsExciting (Freesound) |
 
 ## Comentarios y GIFs
 

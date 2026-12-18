@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Autovoto, Categoria, Nominacion } from '../../models';
 import { CategoriasService } from '../../services/categorias.service';
-import { SonidosService } from '../../services/sonidos.service';
+import { MS_REDOBLE, SonidosService } from '../../services/sonidos.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { lanzarConfeti } from '../../shared/confeti';
 
@@ -102,11 +102,15 @@ export class GalaComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.sonidos.cargarExternos();
+    this.sonidos.cargarGala();
     // Mientras se vota en directo, los resultados se refrescan solos.
     const timer = setInterval(() => {
       if (this.paso().tipo === 'nominados' && this.cat()?.votacion_abierta) this.cargar();
     }, 4000);
-    this.destroyRef.onDestroy(() => clearInterval(timer));
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      this.sonidos.callarGala();
+    });
   }
 
   cargar(): void {
@@ -133,6 +137,7 @@ export class GalaComponent implements OnInit {
 
   ir(i: number): void {
     if (i < 0 || i >= this.pasos().length) return;
+    this.sonidos.callarGala(); // la fanfarria y los aplausos no siguen en la diapositiva siguiente
     this.indice.set(i);
     this.fase.set('sobre');
     const p = this.paso();
@@ -168,7 +173,7 @@ export class GalaComponent implements OnInit {
       if (c && !c.ganador_nominacion_id && unico.length === 1) {
         this.categoriasService.guardarGanador(c.id, unico[0].nom.id).subscribe(() => this.cargar());
       }
-    }, 2100);
+    }, MS_REDOBLE); // el ganador sale con el platillo del redoble
   }
 
   /** Desempate votado en persona: el admin elige el ganador y queda guardado. */
