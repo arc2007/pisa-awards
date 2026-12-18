@@ -32,13 +32,20 @@
             <span class="sub">Los nominados son…</span>
           </header>
 
-          <div class="grid" [class.videos]="c.es_videos" [style.--n]="c.nominados.length">
+          <div
+            class="grid"
+            [class.videos]="c.es_videos"
+            [class.muchos]="rejilla().muchos"
+            [style.--n]="c.nominados.length"
+            [style.--cols]="rejilla().cols"
+            [style.--filas]="rejilla().filas"
+          >
             @for (n of c.nominados; track n.id) {
               <article class="nominado">
                 @if (n.video_url) {
                   <video [src]="videoUrl(n)" controls preload="metadata" playsinline></video>
                 } @else if (n.usuarios.length) {
-                  <div class="caras">
+                  <div class="caras" [style.--caras]="n.usuarios.length">
                     @for (u of n.usuarios; track u.id) {
                       <app-avatar [username]="u.username" [nombre]="u.display_name" />
                     }
@@ -83,7 +90,7 @@
             <div class="centro cornudos">
               <h1>🦌 {{ cornudos().length === 1 ? 'El cornudo' : 'Los cornudos' }}</h1>
               <p class="sub">{{ cornudos().length === 1 ? 'que se ha votado a sí mismo' : 'que se han votado a sí mismos' }}</p>
-              <div class="cornudos-fotos">
+              <div class="cornudos-fotos" [style.--caras]="cornudos().length">
                 @for (a of cornudos(); track a.username; let i = $index) {
                   <figure [style.animation-delay.ms]="i * 350">
                     <span class="cuernos">🦌</span>
@@ -104,10 +111,10 @@
               <div class="desempate">
                 <h1>🤝 ¡EMPATE!</h1>
                 <p class="sub">Votad en persona y elegid quién ha ganado</p>
-                <div class="opciones-empate">
+                <div class="opciones-empate" [style.--n]="empatadosLista().length">
                   @for (r of empatadosLista(); track r.nom.id) {
                     <button class="opcion-empate" (click)="elegirGanador(r.nom.id)">
-                      <div class="caras">
+                      <div class="caras" [style.--caras]="r.nom.usuarios.length">
                         @for (u of r.nom.usuarios; track u.id) {
                           <app-avatar [username]="u.username" [nombre]="u.display_name" />
                         }
@@ -120,7 +127,7 @@
               </div>
             } @else if (ganadores().length) {
               <div class="ganador">
-                <div class="caras grande">
+                <div class="caras grande" [style.--caras]="ganadores()[0].nom.usuarios.length">
                   @for (u of ganadores()[0].nom.usuarios; track u.id) {
                     <app-avatar [username]="u.username" [nombre]="u.display_name" />
                   }

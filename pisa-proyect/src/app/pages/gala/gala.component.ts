@@ -94,6 +94,15 @@ export class GalaComponent implements OnInit {
     }
     return [...porPersona.values()];
   });
+  /**
+   * Rejilla de nominados (sin vídeos): columnas y filas fijas para que quepan todos en pantalla.
+   * Con muchos, más columnas que filas (la tele es apaisada).
+   */
+  readonly rejilla = computed(() => {
+    const n = Math.max(this.cat()?.nominados.length ?? 1, 1);
+    const cols = n <= 5 ? n : Math.ceil(Math.sqrt(n * 2.5));
+    return { cols, filas: Math.ceil(n / cols), muchos: n > 8 };
+  });
   readonly numeroCat = computed(() => {
     const p = this.paso();
     return 'cat' in p ? p.cat + 1 : 0;
