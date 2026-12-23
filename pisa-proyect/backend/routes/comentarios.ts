@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { all, anioActual, get, run } from "../db";
+import { all, anioActual, edicionFinalizada, get, run } from "../db";
 import { asyncHandler } from "../middleware/auth";
 import type { Comentario } from "../types";
 
@@ -36,10 +36,10 @@ const aComentario = ({ usuario_id, username, display_name, ...c }: Fila): Coment
 
 /** Las historias cerradas no se pueden ver ni comentar hasta la velada (salvo el admin). */
 async function categoriaVisible(categoriaId: number, esAdmin: boolean): Promise<boolean> {
-  const cat = await get<{ votacion_abierta: number }>(`SELECT votacion_abierta FROM categorias WHERE id = ?`, [
+  const cat = await get<{ anio: number; votacion_abierta: number }>(`SELECT anio, votacion_abierta FROM categorias WHERE id = ?`, [
     categoriaId,
   ]);
-  return !!cat && (esAdmin || !!cat.votacion_abierta);
+  return !!cat && (esAdmin || !!cat.votacion_abierta || (await edicionFinalizada(cat.anio)));
 }
 
 /** GET /api/comentarios/conteos -> { [categoria_id]: número de comentarios } del año actual */

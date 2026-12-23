@@ -60,9 +60,12 @@ export class CategoriasListComponent implements OnInit {
   readonly celebrando = signal(false);
   readonly anio = computed(() => this.categorias()[0]?.anio ?? new Date().getFullYear());
 
+  /** Ya hay palmarés: se puede mirar todo, pero no votar. */
+  readonly finalizada = computed(() => !!this.categorias()[0]?.finalizada);
+
   /** Progreso: solo cuentan las categorías que ya se pueden votar. */
   readonly votables = computed(() =>
-    this.categorias().filter((c) => c.votacion_abierta && (!c.solo_admin || this.isAdmin())),
+    this.categorias().filter((c) => !c.finalizada && c.votacion_abierta && (!c.solo_admin || this.isAdmin())),
   );
   readonly votadas = computed(() => this.votables().filter((c) => c.haVotado).length);
   readonly enVelada = computed(() => this.categorias().filter((c) => !c.votacion_abierta).length);
@@ -95,11 +98,11 @@ export class CategoriasListComponent implements OnInit {
    * (el admin siempre puede verlas).
    */
   bloqueada(cat: Categoria): boolean {
-    return (!cat.votacion_abierta || cat.solo_admin) && !this.isAdmin();
+    return !cat.finalizada && (!cat.votacion_abierta || cat.solo_admin) && !this.isAdmin();
   }
 
   toggleCategoria(cat: Categoria): void {
-    if (cat.solo_admin && !this.isAdmin()) {
+    if (cat.solo_admin && this.bloqueada(cat)) {
       this.toast.mostrar('👑 Este premio lo decide el admin');
       return;
     }
@@ -178,7 +181,7 @@ export class CategoriasListComponent implements OnInit {
   }
 
   abrirModal(cat: Categoria, nom: Nominacion): void {
-    if (!cat.votacion_abierta || cat.miVotoNominacionId === nom.id) return;
+    if (cat.finalizada || !cat.votacion_abierta || cat.miVotoNominacionId === nom.id) return;
     if (this.esMiNominacion(nom)) return this.avisoAutovoto(cat, nom, 0);
 
     const data: VotarModalData = {

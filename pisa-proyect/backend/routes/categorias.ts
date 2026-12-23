@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { all, anioActual, get, run } from "../db";
+import { all, anioActual, edicionFinalizada, get, run } from "../db";
 import { asyncHandler, requireAdmin } from "../middleware/auth";
 import type { CategoriaEstado, Nominacion, Resultado } from "../types";
 
@@ -30,7 +30,8 @@ router.get(
     const anio = req.query.anio ? Number(req.query.anio) : await anioActual();
     if (anio !== null && !Number.isInteger(anio)) return res.status(400).json({ error: "anio inválido" });
 
-    const [categorias, filas, misVotos, conteos] = await Promise.all([
+    const [finalizada, categorias, filas, misVotos, conteos] = await Promise.all([
+      edicionFinalizada(anio),
       all<{
         id: number;
         anio: number;
@@ -94,8 +95,9 @@ router.get(
         es_videos: !!c.es_videos,
         votacion_abierta: votacionAbierta,
         solo_admin: !!c.solo_admin,
+        finalizada,
         // Las historias no se enseñan hasta que se abren en la velada (el admin sí las ve).
-        nominados: votacionAbierta || esAdmin ? nominados : [],
+        nominados: votacionAbierta || finalizada || esAdmin ? nominados : [],
         haVotado: miVoto.has(c.id),
         miVotoNominacionId: miVoto.get(c.id) ?? null,
       };

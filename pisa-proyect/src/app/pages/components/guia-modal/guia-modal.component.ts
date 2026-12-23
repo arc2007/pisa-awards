@@ -21,7 +21,9 @@ export interface GuiaModalData {
         @for (cat of data.categorias; track cat.id) {
           <li>
             <strong>{{ cat.nombre }}</strong>
-            @if (cat.solo_admin) {
+            @if (cat.finalizada) {
+              <!-- ya no se vota: sin etiqueta -->
+            } @else if (cat.solo_admin) {
               <span class="velada">👑 Lo vota el admin</span>
             } @else if (!cat.votacion_abierta) {
               <span class="velada">🔒 Velada</span>

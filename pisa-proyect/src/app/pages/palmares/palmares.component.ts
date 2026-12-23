@@ -59,6 +59,31 @@ import { AvatarComponent } from '../../shared/avatar.component';
       </ol>
     }
 
+    @if (servicio.nominaciones().length) {
+      <h2>Ranking de nominaciones 🎯</h2>
+      <p class="nota">
+        Desde {{ primerAnioNominaciones() }}: de antes solo se guardaron los ganadores. Sin contar pisarranas de reparto.
+      </p>
+      <ol class="ranking nominaciones card">
+        @for (p of servicio.nominaciones(); track p.id) {
+          <li>
+            <a [routerLink]="['/participantes', p.username]">
+              <app-avatar [username]="p.username" [nombre]="p.display_name" />
+              <span class="nombre">
+                {{ p.display_name }}
+                <small>
+                  @for (a of p.porAnio; track a.anio) {
+                    <span>{{ a.anio }}: {{ a.n }}</span>
+                  }
+                </small>
+              </span>
+              <span class="num">🎯 {{ p.total }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    }
+
     <h2>Por año</h2>
     <div class="anios">
       @for (e of servicio.palmares(); track e.anio) {
@@ -116,7 +141,8 @@ import { AvatarComponent } from '../../shared/avatar.component';
     }
 
     .nota { margin: -0.4rem 0 0.6rem; font-size: 0.8rem; color: var(--muted); }
-    .ranking.pisarranas { counter-reset: puesto 0; }
+    .ranking.pisarranas, .ranking.nominaciones { counter-reset: puesto 0; }
+    .nominaciones small { display: flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
     .anios { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; margin-bottom: 0.8rem; }
     .anios .chip { border: none; padding: 0.5rem 1rem; font-size: 0.9rem; background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: var(--shadow); }
     .anios .chip.activo { background: var(--brand); color: #fff; }
@@ -132,6 +158,10 @@ export class PalmaresComponent {
 
   readonly podio = computed(() => this.servicio.ranking().slice(0, 3));
   readonly resto = computed(() => this.servicio.ranking().slice(3));
+
+  readonly primerAnioNominaciones = computed(() =>
+    Math.min(...this.servicio.nominaciones().flatMap((p) => p.porAnio.map((a) => a.anio))),
+  );
 
   private seleccion = signal<number | null>(null);
   readonly anioSeleccionado = Object.assign(

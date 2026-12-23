@@ -8,6 +8,7 @@
  */
 import { all, get, initDb, run } from "./db";
 import { generarPassword, hashPassword } from "./passwords";
+import { edicion2024 } from "./seed-data/2024";
 import { edicion2025 } from "./seed-data/2025";
 import { edicion2026 } from "./seed-data/2026";
 import { DESCRIPCIONES } from "./seed-data/descripciones";
@@ -16,7 +17,7 @@ import type { EdicionSeed } from "./seed-data/tipos";
 import { TRAMPA } from "./seed-data/trampa";
 import { usuarios } from "./seed-data/usuarios";
 
-const ediciones: EdicionSeed[] = [edicion2025, edicion2026];
+const ediciones: EdicionSeed[] = [edicion2024, edicion2025, edicion2026];
 
 async function seedUsuarios(): Promise<{ username: string; password: string }[]> {
   const nuevas: { username: string; password: string }[] = [];

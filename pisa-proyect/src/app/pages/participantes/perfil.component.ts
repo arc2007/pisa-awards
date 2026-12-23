@@ -19,7 +19,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
         <div class="stats">
           <div><strong>{{ p.trofeos }}</strong><span>trofeos</span></div>
           <div><strong>{{ anios().length }}</strong><span>años ganando</span></div>
-          <div><strong>{{ nominaciones().length }}</strong><span>nominaciones {{ anioActual() }}</span></div>
+          <div><strong>{{ numNominaciones() }}</strong><span>nominaciones {{ anioActual() }}</span></div>
         </div>
       </section>
 
@@ -92,12 +92,17 @@ export class PerfilComponent {
 
   /** Nominaciones de este año (las de la velada solo salen cuando se abren). */
   readonly nominaciones = computed(() =>
-    this.categorias().flatMap((c) =>
+    this.categorias()
+      .filter((c) => !c.solo_admin) // ahí está nominado todo el mundo
+      .flatMap((c) =>
       c.nominados
         .filter((n) => n.usuarios.some((u) => u.username === this.username()))
         .map((n) => ({ id: n.id, categoria: c.nombre, descripcion: n.descripcion })),
     ),
   );
+
+  /** Premios a los que está nominado (varias historias en el mismo premio cuentan como una). */
+  readonly numNominaciones = computed(() => new Set(this.nominaciones().map((n) => n.categoria)).size);
 
   constructor() {
     this.servicio.cargar();

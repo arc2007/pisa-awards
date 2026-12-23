@@ -31,6 +31,8 @@ export interface Categoria {
   votacion_abierta: boolean;
   /** Solo la vota el admin (p. ej. Ganador de las pisalimpiadas); los demás la ven bloqueada. */
   solo_admin: boolean;
+  /** Edición con el palmarés ya publicado: se ven los nominados, pero no se vota. */
+  finalizada: boolean;
   /** Vacío para los no admin mientras la votación esté cerrada. */
   nominados: Nominacion[];
   haVotado: boolean;
@@ -47,6 +49,12 @@ export interface Premio {
   ganador: string;
   /** Vacío si el ganador no tiene cuenta en la app. */
   usuarios: Usuario[];
+}
+
+/** Fila del ranking histórico de nominaciones. */
+export interface RankingNominaciones extends Usuario {
+  total: number;
+  porAnio: { anio: number; n: number }[];
 }
 
 export interface EdicionPalmares {

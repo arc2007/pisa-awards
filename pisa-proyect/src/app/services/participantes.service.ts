@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { EdicionPalmares, Premio, Usuario } from '../models';
+import { EdicionPalmares, Premio, RankingNominaciones, Usuario } from '../models';
 
 /** Premio aparte: se enseña en el palmarés pero no suma trofeos en la lista global. */
 export const PREMIO_PISARRANAS = 'Mejor pisarranas de reparto';
@@ -23,6 +23,8 @@ export class ParticipantesService {
 
   readonly usuarios = signal<Usuario[]>([]);
   readonly palmares = signal<EdicionPalmares[]>([]);
+  /** Ranking histórico de nominaciones, ya ordenado por el servidor. */
+  readonly nominaciones = signal<RankingNominaciones[]>([]);
   readonly cargado = signal(false);
 
   readonly participantes = computed<Participante[]>(() => {
@@ -71,9 +73,11 @@ export class ParticipantesService {
     forkJoin({
       usuarios: this.http.get<Usuario[]>(`${environment.apiUrl}/usuarios`),
       palmares: this.http.get<EdicionPalmares[]>(`${environment.apiUrl}/palmares`),
-    }).subscribe(({ usuarios, palmares }) => {
+      nominaciones: this.http.get<RankingNominaciones[]>(`${environment.apiUrl}/palmares/nominaciones`),
+    }).subscribe(({ usuarios, palmares, nominaciones }) => {
       this.usuarios.set(usuarios);
       this.palmares.set(palmares);
+      this.nominaciones.set(nominaciones);
       this.cargado.set(true);
     });
   }

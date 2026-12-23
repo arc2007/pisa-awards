@@ -1,7 +1,7 @@
 @if (loading()) {
   <p class="cargando">Cargando categorías… 🐸</p>
 } @else {
-  @if (escrutinio(); as e) {
+  @if (!finalizada() && escrutinio(); as e) {
     <section class="escrutinio" aria-label="Escrutinio">
       <span class="escrutinio-titulo">🗳️ Escrutinio</span>
       <span class="escrutinio-num"><strong>{{ e.completos }}</strong>/{{ e.total }} votados</span>
@@ -12,22 +12,28 @@
   <section class="resumen card">
     <div class="resumen-texto">
       <h1>Votaciones {{ anio() }}</h1>
-      <p>
-        Has votado <strong>{{ votadas() }}</strong> de {{ votables().length }}
-        @if (enVelada()) {
-          · {{ enVelada() }} se votan en la velada
-        }
-      </p>
+      @if (finalizada()) {
+        <p>🏁 Votaciones cerradas. Los ganadores están en el Palmarés.</p>
+      } @else {
+        <p>
+          Has votado <strong>{{ votadas() }}</strong> de {{ votables().length }}
+          @if (enVelada()) {
+            · {{ enVelada() }} se votan en la velada
+          }
+        </p>
+      }
     </div>
-    @if (diasVelada >= 0) {
+    @if (diasVelada >= 0 && !finalizada()) {
       <p class="velada">
         🎬 Velada el {{ fechaVelada }} ·
         <strong>{{ diasVelada === 0 ? '¡ES HOY!' : diasVelada === 1 ? '¡mañana!' : 'faltan ' + diasVelada + ' días' }}</strong>
       </p>
     }
-    <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
-      <span [style.width.%]="progreso()"></span>
-    </div>
+    @if (!finalizada()) {
+      <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="progreso()"></span>
+      </div>
+    }
     <button class="btn btn-ghost abrir-guia" (click)="abrirGuia()">📖 Guía de premios</button>
   </section>
 
@@ -42,7 +48,9 @@
           @if (!bloqueada(cat) && conteoComentarios()[cat.id]) {
             <span class="conteo-chat" aria-label="Comentarios">💬 {{ conteoComentarios()[cat.id] }}</span>
           }
-          @if (bloqueada(cat) && cat.solo_admin) {
+          @if (cat.finalizada) {
+            <span class="chip chip-velada">🏁 Finalizada</span>
+          } @else if (bloqueada(cat) && cat.solo_admin) {
             <span class="chip chip-velada">👑 Lo vota el admin</span>
           } @else if (bloqueada(cat)) {
             <span class="chip chip-velada">🔒 Velada</span>
@@ -65,7 +73,7 @@
               <p class="descripcion">{{ cat.descripcion }}</p>
             }
 
-            @if (isAdmin() && cat.anio === anio()) {
+            @if (isAdmin() && cat.anio === anio() && !cat.finalizada) {
               <div class="admin">
                 <span>{{ cat.votacion_abierta ? '🔓 Votación abierta' : '🔒 Cerrada hasta la velada' }}</span>
                 <button class="btn btn-ghost" (click)="cambiarVotacion(cat, !cat.votacion_abierta)">
@@ -76,7 +84,10 @@
 
             @if (cat.haVotado && !isAdmin()) {
               <p class="mi-voto">
-                Tu voto: <strong>{{ miVotoDescripcion(cat) }}</strong> · toca otra opción para cambiarlo
+                Tu voto: <strong>{{ miVotoDescripcion(cat) }}</strong>
+                @if (!cat.finalizada) {
+                  · toca otra opción para cambiarlo
+                }
               </p>
             }
 
@@ -87,7 +98,7 @@
                 <div
                   class="opcion pulsable"
                   [class.seleccionada]="esMiVoto"
-                  [class.desactivada]="!cat.votacion_abierta"
+                  [class.desactivada]="!cat.votacion_abierta && !cat.finalizada"
                   role="button"
                   tabindex="0"
                   (click)="abrirModal(cat, nom)"

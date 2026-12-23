@@ -30,6 +30,8 @@ export interface CategoriaEstado {
   votacion_abierta: boolean;
   /** Solo puede votarla el admin (p. ej. Ganador de las pisalimpiadas). */
   solo_admin: boolean;
+  /** Edición con el palmarés ya publicado: se ven los nominados, pero no se vota. */
+  finalizada: boolean;
   nominados: Nominacion[];
   haVotado: boolean;
   miVotoNominacionId: number | null;
@@ -50,6 +52,12 @@ export interface Premio {
 export interface EdicionPalmares {
   anio: number;
   premios: Premio[];
+}
+
+/** Fila del ranking histórico de nominaciones. */
+export interface RankingNominaciones extends Usuario {
+  total: number;
+  porAnio: { anio: number; n: number }[];
 }
 
 export interface Autovoto {

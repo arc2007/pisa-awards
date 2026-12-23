@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { all, anioActual, get, run } from "../db";
+import { all, anioActual, edicionFinalizada, get, run } from "../db";
 import { asyncHandler } from "../middleware/auth";
 import { TRAMPA } from "../seed-data/trampa";
 
@@ -55,7 +55,7 @@ router.post(
         nominacion.es_mia = alberto.es_mia;
       }
     }
-    if (nominacion.anio !== (await anioActual())) {
+    if (nominacion.anio !== (await anioActual()) || (await edicionFinalizada(nominacion.anio))) {
       return res.status(403).json({ error: "Las votaciones de esa edición están cerradas" });
     }
     if (!nominacion.votacion_abierta) {

@@ -39,6 +39,11 @@ export async function anioActual(): Promise<number | null> {
   return (await get<{ anio: number | null }>(`SELECT MAX(anio) AS anio FROM categorias`))?.anio ?? null;
 }
 
+/** Una edición está finalizada cuando ya se ha publicado su palmarés: se ve todo, pero no se vota. */
+export async function edicionFinalizada(anio: number | null): Promise<boolean> {
+  return !!(await get(`SELECT 1 FROM palmares WHERE anio = ? LIMIT 1`, [anio]));
+}
+
 function exec(sql: string): Promise<void> {
   return new Promise((resolve, reject) => db.exec(sql, (err) => (err ? reject(err) : resolve())));
 }
